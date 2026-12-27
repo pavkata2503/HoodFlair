@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тениски | HoodFlair</title>
+<meta name="claude:search" content="Каталог с всички тениски на HoodFlair върху цветни полета в червено, черно и златно, с кадри на модели и филтър по цвят и място на принта.">
+<meta name="description" content="Каталог с всички тениски на HoodFlair върху цветни полета в червено, черно и златно, с кадри на модели и филтър по цвят и място на принта.">
+<link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Към съдържанието</a>
+<header class="bar">
+  <a class="logo" href="index.html"><img src="images/logo-white.svg" alt="HoodFlair, начало" width="45" height="50"></a>
+  <button class="menu" aria-expanded="false" aria-controls="nav">Меню</button>
+  <nav id="nav" aria-label="Основно">
+    <a href="shop.html" aria-current="page">Тениски</a>
+    <a href="index.html#print">Принтът</a>
+    <a href="index.html#terms">Доставка и връщане</a>
+    <a class="ig" href="#" data-instagram>Instagram</a>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="shop-head"><div class="fan" aria-hidden="true"><img style="--n:1" src="images/king.webp" alt=""><img style="--n:2" src="images/samurai.webp" alt=""><img style="--n:0" src="images/patron-saint.webp" alt=""></div>
+<h1>Тениски с душа</h1>
+<fieldset class="filters"><legend class="vh">Покажи</legend><label><input type="radio" name="f" value="all" checked><span>Всички</span></label><label><input type="radio" name="f" value="white"><span>Бели</span></label><label><input type="radio" name="f" value="black"><span>Черни</span></label><label><input type="radio" name="f" value="back"><span>Принт на гърба</span></label></fieldset></section>
+<section class="catalog" aria-label="Каталог"><ul class="tiles" id="shop"></ul></section>
+</main>
+<footer>
+  <img src="images/logo-white.svg" alt="" width="107" height="120" loading="lazy">
+  <ul>
+    <li><a href="shop.html">Тениски</a></li>
+    <li><a href="index.html#terms">Доставка и връщане</a></li>
+    <li><a href="#" data-instagram>Instagram</a></li>
+  </ul>
+  <p>© 2026 HoodFlair</p>
+</footer>
+<dialog id="sizes" aria-labelledby="sizes-h">
+  <div class="dhead"><h2 id="sizes-h">Размери</h2><button class="linkish" data-close>Затвори</button></div>
+  <table><thead><tr><th scope="col">Размер</th><th scope="col">Гърди, см</th><th scope="col">Дължина, см</th></tr></thead><tbody>
+  <tr><th scope="row">XS</th><td>46</td><td>66</td></tr><tr><th scope="row">S</th><td>49</td><td>69</td></tr><tr><th scope="row">M</th><td>52</td><td>72</td></tr><tr><th scope="row">L</th><td>55</td><td>74</td></tr><tr><th scope="row">XL</th><td>58</td><td>76</td></tr><tr><th scope="row">XXL</th><td>61</td><td>78</td></tr>
+  </tbody></table>
+  <p class="note">Примерни мерки. Измерва се на легнала тениска, от подмишница до подмишница.</p>
+</dialog>
+<p id="live" class="vh" role="status"></p>
+<script src="js/products.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
