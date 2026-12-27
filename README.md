@@ -1,5 +1,7 @@
 # HoodFlair
 
+**Сайт:** [hoodflair.store](https://hoodflair.store) | **Instagram:** [@hoodflairus](https://www.instagram.com/hoodflairus/)
+
 Сайт за тениски с дръзки принтове: начална страница, каталог с 23 тениски и страница с галерия за всяка от тях. Чист HTML, CSS и JavaScript, без инсталация и без build стъпка.
 
 ![Начална страница](docs/home.jpg)
@@ -56,7 +58,7 @@ python -m http.server 8000
 **Линк към Instagram:**
 
 ```js
-instagram: 'https://www.instagram.com/',
+instagram: 'https://www.instagram.com/hoodflairus/',
 ```
 
 **Нова тениска:** сложи снимките в `images/` като `.webp` и добави ред в `PRODUCTS`:
@@ -93,7 +95,6 @@ instagram: 'https://www.instagram.com/',
 
 ## Какво остава
 
-- [ ] Линк към Instagram профила
 - [ ] Цени на 15 тениски
 - [ ] Потвърдена материя и точни мерки (сега са примерни)
 - [ ] Кадри с модел за 7 тениски: King of the Hood, No Mercy Club, Gothic Gargoyle, No Pain No Crown, Skull Beanie, Street Artist, Crowned Reaper

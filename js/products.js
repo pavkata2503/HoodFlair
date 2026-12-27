@@ -2,7 +2,7 @@
 // img е тениската, gallery са кадрите в галерията: m- е снимка с модел, d- е принтът отблизо.
 // price е в евро. null = цената още не е обявена и тениската не може да се купи.
 const SHOP = {
-  instagram: 'https://www.instagram.com/', // TODO: сложи линка към профила на HoodFlair
+  instagram: 'https://www.instagram.com/hoodflairus/',
   freeShipping: 51.13,                     // 100 лв по фиксирания курс 1,95583
   sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
 };
