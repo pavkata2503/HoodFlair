@@ -47,9 +47,10 @@ a{color:inherit}
 .bias{border-collapse:collapse;width:100%;font-size:16px;background:rgb(0 0 0/.8);border:1px solid var(--g2)}
 .bias caption{text-align:left;font:600 15px/1 var(--display);padding-bottom:12px}
 .bias th,.bias td{padding:10px 14px;text-align:left;font-weight:400;border-bottom:1px solid var(--deep)}
-.bias th{color:var(--dim)}.bias td{font-weight:600;white-space:nowrap;min-width:9.2em}
-.bias .sum th,.bias .sum td{transition:background .5s,color .5s;border:0}
+.bias th{color:var(--dim)}.bias td{font-weight:600;white-space:nowrap;min-width:7.6em}.bias td:last-child{min-width:2.6em;text-align:right;padding-left:0}
+.bias .sum th,.bias .sum td{transition:background .5s,color .5s;font-weight:700;color:var(--ink)}
 .bias.set .sum th,.bias.set .sum td{background:var(--g);color:var(--k)}
+.bias tr:last-child>*{border-bottom:0}
 .sample{position:absolute;right:var(--gut);bottom:16px;font-size:14px;color:var(--dim)}
 
 .lab{padding:clamp(90px,12vw,180px) var(--gut) clamp(60px,8vw,120px);background:var(--k);position:relative}
