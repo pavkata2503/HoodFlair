@@ -1,14 +1,9 @@
 // Общо за всички страници: движение, меню, закачалка, каталог, продукт.
+// Данните са в products.js, шаблоните в render.js.
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement;
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* частен режим */ } };
-const eur = n => n.toLocaleString('bg-BG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-const find = id => PRODUCTS.find(p => p.id === id);
-const pic = p => `images/${p.img}.webp`;
-const model = p => p.gallery.find(g => g.startsWith('m-'));
-const priceTag = p => p.price ? `<span>${eur(p.price)}</span>` : '<span class="soon">Очаквай скоро</span>';
-
 /* ---- Движение ---- */
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 let still = load('hf-still', null) ?? reduce.matches;
@@ -30,9 +25,7 @@ addEventListener('resize', () => dispatchEvent(new Event('scroll')));
 function onScroll() {
   queued = false;
   const vh = innerHeight, clamp = v => Math.min(1, Math.max(0, v));
-  const hero = $('.hero'), layers = $('.layers');
-  // Снимката изостава леко, докато началото се скрива
-  if (hero) hero.style.setProperty('--drift', still ? 0 : clamp(scrollY / hero.offsetHeight));
+  const layers = $('.layers');
   $$('.models .ink img').forEach(i => { const r = i.parentElement.getBoundingClientRect(); i.style.setProperty('--y', still ? .5 : clamp((vh - r.top) / (vh + r.height))); });
   if (layers) {
     const r = layers.getBoundingClientRect(), p = still ? .7 : clamp((68 - r.top) / (r.height - vh));
@@ -60,13 +53,14 @@ $$('[data-instagram]').forEach(a => a.href = SHOP.instagram);
 /* ---- Закачалка с тениски на началната страница ---- */
 const hang = $('.hang');
 if (hang) {
-  const N = PRODUCTS.length, ul = $('ul', hang), pick = $('.pick'), [prev, next] = $$('.arrows button');
+  const N = READY.length, ul = $('ul', hang), pick = $('.pick'), [prev, next] = $$('.arrows button');
   const hanger = '<svg viewBox="0 0 300 120" aria-hidden="true"><path d="M150 66V44c0-9 17-10 17-25a17 17 0 0 0-34-2" fill="none" stroke="#3b3130" stroke-width="6" stroke-linecap="round"/><path d="M150 58c-10 0-16 5-26 11L40 104c-8 4-6 13 3 13h214c9 0 11-9 3-13l-84-35c-10-6-16-11-26-11z" fill="#c98d4e"/><path d="M150 58c-10 0-16 5-26 11L74 90c40-16 112-16 152 0l-50-21c-10-6-16-11-26-11z" fill="#e2ad70"/></svg>';
-  ul.innerHTML = PRODUCTS.map(p => `<li hidden><a href="product.html#${p.id}" tabindex="-1" draggable="false">${hanger}<img data-src="${pic(p)}" alt="${p.name}: ${p.alt}" draggable="false"></a></li>`).join('');
+  ul.innerHTML = READY.map(p => `<li hidden><a href="${link(p)}" tabindex="-1" draggable="false">${hanger}<img data-src="${pic(p)}" alt="${p.name}: ${p.alt}" draggable="false"></a></li>`).join('');
   const tees = [...ul.children].map(li => ({ li, a: $('a', li), img: $('img', li), ang: 0, w: 0 }));
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const wrap = d => ((d + N / 2) % N + N) % N - N / 2;   // редицата е безкрайна
-  let x = 0, v = 0, goal = 0, held = false, now = -1, step = 200, reach = 5, raf = 0, last = 0, still0 = 0, inView = false;
+  let x = 3, v = 0, goal = 3,   // около средата са тениските с цена
+     held = false, now = -1, step = 200, reach = 5, raf = 0, last = 0, still0 = 0, inView = false;
 
   const measure = () => {
     const h = hang.clientHeight / 1.27;
@@ -76,9 +70,9 @@ if (hang) {
   const name = i => {
     if (i === now) return;
     now = i;
-    const p = PRODUCTS[i];
+    const p = READY[i];
     tees.forEach((t, k) => t.a.tabIndex = k === i ? 0 : -1);
-    pick.innerHTML = `<b>${p.name}</b><div><span>${p.price ? eur(p.price) : 'Очаквай скоро'}</span><a class="btn" href="product.html#${p.id}">Виж тениската</a></div>`;
+    pick.innerHTML = `<b>${p.name}</b><div><span>${p.price ? eur(p.price) : 'Очаквай скоро'}</span><a class="btn" href="${link(p)}">Виж тениската</a></div>`;
     pick.classList.remove('swap'); void pick.offsetWidth; pick.classList.add('swap');
   };
   const paint = () => {
@@ -182,32 +176,11 @@ if (hang) {
 }
 
 /* ---- Каталог ---- */
-// Цветът зад тениската се избира според нея и никога не повтаря съседния
-const FIELDS = { 'бяла': ['red', 'black', 'gold'], 'черна': ['gold', 'cotton', 'red'] };
-const tile = (p, i, color, wide) => `<li class="${wide ? 'wide' : ''}" style="view-transition-name:t-${p.id};--d:${i % 4 * .07}s"><a class="tile" href="product.html#${p.id}">
-  <div class="pane ${color}"><div class="pop"><img src="${pic(p)}" alt="${p.alt}" loading="lazy"></div>${wide ? `<img class="shot${/fear|gym|syringe/.test(model(p)) ? ' high' : ''}" src="images/${model(p)}.webp" alt="Модел с тениска ${p.name}" loading="lazy">` : ''}</div>
-  <div class="tag"><h2>${p.name}</h2>${p.price ? `<span>${eur(p.price)}</span>` : '<span class="soon">Скоро</span>'}</div></a></li>`;
-function tiles(list, big = true) {
-  const rest = [...list], out = [];
-  for (let i = 0; rest.length; i++) {
-    // Широките карти са с модел: първата и шестата от всеки десет
-    const slot = big && i % 5 === 0 ? rest.findIndex(model) : -1;
-    out.push([rest.splice(Math.max(0, slot), 1)[0], slot >= 0]);
-  }
-  const used = [];
-  return out.map(([p, wide], i) => {
-    const set = FIELDS[p.tee], near = [used[i - 1], used[i - 3], used[i - 4]];
-    const color = [0, 1, 2].map(k => set[(i + k) % 3]).sort((x, y) => near.includes(x) - near.includes(y) || (x === near[0]) - (y === near[0]))[0];
-    used.push(color);
-    return tile(p, i, color, wide);
-  }).join('');
-}
 const popIn = r => $$('.tiles li:not(.on)', r).forEach(el => seen.observe(el));
 const shop = $('#shop');
 if (shop) {
   const tests = { all: () => true, white: p => p.tee === 'бяла', black: p => p.tee === 'черна', back: p => p.side === 'на гърба' };
-  const ready = [...PRODUCTS].sort((a, b) => !a.price - !b.price);
-  const draw = k => { shop.innerHTML = tiles(ready.filter(tests[k])); };
+  const draw = k => { shop.innerHTML = tiles(READY.filter(tests[k])); };
   $$('.filters label').forEach(l => l.lastElementChild.append(` ${PRODUCTS.filter(tests[$('input', l).value]).length}`));
   draw('all'); popIn(shop.parentElement);
   $('.filters').addEventListener('change', e => {
@@ -221,49 +194,32 @@ if (shop) {
 /* ---- Продукт с галерия ---- */
 const product = $('.product'), zoom = $('#zoom');
 if (product) {
-  const draw = () => {
-    const p = find(location.hash.slice(1)) || PRODUCTS[0];
-    let m = 0;
-    const shots = [{ src: p.img, kind: 'tee', alt: `Тениска ${p.name}: ${p.alt}` },
-      ...p.gallery.map(g => g.startsWith('m-') ? { src: g, kind: 'photo', alt: `Модел с тениска ${p.name}, кадър ${++m}` } : { src: g, kind: 'detail', alt: `Принтът на ${p.name} отблизо` })];
-    document.title = `${p.name} | HoodFlair`;
-    product.innerHTML = `<section class="gallery" aria-label="Снимки на ${p.name}">
-        <ul class="shots" tabindex="0" aria-label="Плъзгай настрани за още снимки">${shots.map((s, i) => `<li class="panel ${s.kind}"><button data-zoom="${i}" aria-label="Увеличи: ${s.alt}"><img src="images/${s.src}.webp" alt="${s.alt}"></button></li>`).join('')}</ul>
-        <div class="thumbs">${shots.map((s, i) => `<button class="panel ${s.kind}" data-to="${i}" aria-label="Снимка ${i + 1} от ${shots.length}: ${s.alt}"><img src="images/${s.src}.webp" alt=""></button>`).join('')}</div>
-      </section>
-      <div class="buy"><a class="back" href="shop.html">Всички тениски</a><h1>${p.name}</h1>
-      <p class="price">${p.price ? eur(p.price) : 'Очаквай скоро'}</p><p>${p.about}</p><p>${p.tee === 'бяла' ? 'Бяла' : 'Черна'} тениска, принт ${p.side}. Унисекс кройка.</p>
-      <p class="szs"><b>Размери</b> ${SHOP.sizes.map(s => `<span>${s}</span>`).join(' ')}</p>
-      <button type="button" class="linkish">Таблица с размери</button>
-      <a class="btn red" href="${SHOP.instagram}">${p.price ? 'Поръчай в Instagram' : 'Следи за старта в Instagram'}</a>
-      <details open><summary>Пране</summary><p>На 30°. Без избелване и без гладене върху принта.</p></details>
-      <details><summary>Доставка и връщане</summary><p>Доставка за 1–3 работни дни, безплатна над ${eur(SHOP.freeShipping)}. Връщане до 30 дни от получаването.</p></details></div>`;
+  const p = find(product.dataset.id), shots = shotsOf(p);
+  // Страницата е готова в HTML. Ако цената в products.js е по-нова, показваме нея
+  if ($('.price').textContent !== (p.price ? eur(p.price) : 'Очаквай скоро')) { product.innerHTML = productHTML(p); $('.others').innerHTML = others(p); }
 
-    // Галерия: миниатюри, плъзгане, стрелки от клавиатурата, увеличаване с клик
-    const track = $('.shots'), thumbs = $$('.thumbs button');
-    let at = 0;
-    const mark = i => { at = i; thumbs.forEach((t, k) => k === i ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')); };
-    const to = i => track.scrollTo({ left: i * track.clientWidth, behavior: still ? 'auto' : 'smooth' });
-    thumbs.forEach((t, i) => t.onclick = () => to(i));
-    track.addEventListener('scroll', () => { const i = Math.round(track.scrollLeft / track.clientWidth); if (i !== at) mark(i); }, { passive: true });
-    track.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); to(Math.min(shots.length - 1, Math.max(0, at + d))); } };
-    mark(0);
-    let z = 0;
-    const show = i => { z = (i + shots.length) % shots.length; const s = shots[z], im = $('img', zoom); im.src = `images/${s.src}.webp`; im.alt = s.alt; $('p', zoom).textContent = `${z + 1} от ${shots.length}`; };
-    track.onclick = e => { const b = e.target.closest('[data-zoom]'); if (b) { show(+b.dataset.zoom); zoom.showModal(); } };
-    $('[data-step="-1"]').onclick = () => show(z - 1); $('[data-step="1"]').onclick = () => show(z + 1);
-    zoom.onkeydown = e => { if (e.key === 'ArrowRight') show(z + 1); if (e.key === 'ArrowLeft') show(z - 1); };
-    zoom.onclose = () => { track.scrollTo({ left: z * track.clientWidth }); $$('[data-zoom]')[z].focus({ preventScroll: true }); };
+  // Галерия: миниатюри, плъзгане, стрелки от клавиатурата, увеличаване с клик
+  const track = $('.shots'), thumbs = $$('.thumbs button');
+  let at = 0;
+  const mark = i => { at = i; thumbs.forEach((t, k) => k === i ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')); };
+  const to = i => track.scrollTo({ left: i * track.clientWidth, behavior: still ? 'auto' : 'smooth' });
+  thumbs.forEach((t, i) => t.onclick = () => to(i));
+  track.addEventListener('scroll', () => { const i = Math.round(track.scrollLeft / track.clientWidth); if (i !== at) mark(i); }, { passive: true });
+  track.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); to(Math.min(shots.length - 1, Math.max(0, at + d))); } };
+  mark(0);
+  let z = 0;
+  const show = i => { z = (i + shots.length) % shots.length; const s = shots[z], im = $('img', zoom); im.src = `${base}images/${s.src}.webp`; im.alt = s.alt; $('p', zoom).textContent = `${z + 1} от ${shots.length}`; };
+  track.onclick = e => { const b = e.target.closest('[data-zoom]'); if (b) { show(+b.dataset.zoom); zoom.showModal(); } };
+  $('[data-step="-1"]').onclick = () => show(z - 1); $('[data-step="1"]').onclick = () => show(z + 1);
+  zoom.onkeydown = e => { if (e.key === 'ArrowRight') show(z + 1); if (e.key === 'ArrowLeft') show(z - 1); };
+  zoom.onclose = () => { track.scrollTo({ left: z * track.clientWidth }); $$('[data-zoom]')[z].focus({ preventScroll: true }); };
 
-    // Още тениски
-    const k = PRODUCTS.indexOf(p);
-    $('.others').innerHTML = tiles([1, 2, 3, 4].map(d => PRODUCTS[(k + d) % PRODUCTS.length]), false);
-    popIn(document);
+  popIn(document);
+  $('.linkish', product).onclick = () => $('#sizes').showModal();
 
-    $('.linkish', product).onclick = () => $('#sizes').showModal();
-    watchInk();
-  };
-  draw(); addEventListener('hashchange', () => { draw(); scrollTo(0, 0); });
+  // Лентата долу на телефон се прибира, докато големият бутон се вижда
+  const dock = $('.dock');
+  new IntersectionObserver(([e]) => { dock.classList.toggle('away', e.isIntersecting); dock.inert = e.isIntersecting; }).observe($('.buy .btn'));
 }
 
 setStill(still); watchInk(); onScroll();

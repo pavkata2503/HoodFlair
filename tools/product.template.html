@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="bg" data-base="../">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{desc}}">
+<link rel="canonical" href="https://hoodflair.store/teniski/{{id}}.html">
+<meta property="og:type" content="product">
+<meta property="og:site_name" content="HoodFlair">
+<meta property="og:locale" content="bg_BG">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{desc}}">
+<meta property="og:url" content="https://hoodflair.store/teniski/{{id}}.html">
+<meta property="og:image" content="https://hoodflair.store/images/og/{{og}}.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ogalt}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0808">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../images/icon-512.png" type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href="../images/icon-180.png">
+{{ld}}<link rel="stylesheet" href="../css/style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Към съдържанието</a>
+<header class="bar">
+  <a class="logo" href="../index.html"><img src="../images/logo-white.svg" alt="HoodFlair, начало" width="45" height="50"></a>
+  <button class="menu" aria-expanded="false" aria-controls="nav">Меню</button>
+  <nav id="nav" aria-label="Основно">
+    <a href="../shop.html">Тениски</a>
+    <a href="../index.html#print">Принтът</a>
+    <a href="../index.html#terms">Доставка и връщане</a>
+    <a class="ig" href="https://www.instagram.com/hoodflairus/" data-instagram>Instagram</a>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+<div class="product" data-id="{{id}}">{{product}}</div>
+<section class="more-tees"><h2>Още тениски</h2><ul class="tiles others">{{others}}</ul></section>
+<dialog id="zoom" aria-label="Увеличена снимка"><img src="../images/logo-white.svg" alt=""><div><button data-step="-1">Предишна</button><p></p><button data-step="1">Следваща</button><button data-close>Затвори</button></div></dialog>
+</main>
+<footer>
+  <img src="../images/logo-white.svg" alt="" width="107" height="120" loading="lazy">
+  <ul>
+    <li><a href="../shop.html">Тениски</a></li>
+    <li><a href="../index.html#terms">Доставка и връщане</a></li>
+    <li><a href="https://www.instagram.com/hoodflairus/" data-instagram>Instagram</a></li>
+  </ul>
+  <p>© 2026 HoodFlair</p>
+</footer>
+<dialog id="sizes" aria-labelledby="sizes-h">
+  <div class="dhead"><h2 id="sizes-h">Размери</h2><button class="linkish" data-close>Затвори</button></div>
+  <table><thead><tr><th scope="col">Размер</th><th scope="col">Гърди, см</th><th scope="col">Дължина, см</th></tr></thead><tbody>
+  <tr><th scope="row">XS</th><td>46</td><td>66</td></tr><tr><th scope="row">S</th><td>49</td><td>69</td></tr><tr><th scope="row">M</th><td>52</td><td>72</td></tr><tr><th scope="row">L</th><td>55</td><td>74</td></tr><tr><th scope="row">XL</th><td>58</td><td>76</td></tr><tr><th scope="row">XXL</th><td>61</td><td>78</td></tr>
+  </tbody></table>
+  <p class="note">Примерни мерки. Измерва се на легнала тениска, от подмишница до подмишница.</p>
+</dialog>
+<p id="live" class="vh" role="status"></p>
+<script src="../js/products.js"></script>
+<script src="../js/render.js"></script>
+<script src="../js/app.js"></script>
+</body>
+</html>

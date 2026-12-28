@@ -3,9 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HoodFlair</title>
-<meta name="claude:search" content="Онлайн магазин за тениски HoodFlair: дръзки принтове в черно, червено и бяло. Начална страница с голяма снимка на фона, Instagram, модели, въртележка с тениски и принт, който се разглобява на слоеве при скрол.">
-<meta name="description" content="Онлайн магазин за тениски HoodFlair: дръзки принтове в черно, червено и бяло. Начална страница с голяма снимка на фона, Instagram, модели, въртележка с тениски и принт, който се разглобява на слоеве при скрол.">
+<title>HoodFlair | Тениски с дръзки принтове</title>
+<meta name="description" content="Тениски с черепи, жътвари, светци и надписи, които се помнят. Бели и черни, унисекс, от XS до XXL. Доставка за 1–3 работни дни и връщане до 30 дни.">
+<link rel="canonical" href="https://hoodflair.store/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HoodFlair">
+<meta property="og:locale" content="bg_BG">
+<meta property="og:title" content="HoodFlair | Тениски с дръзки принтове">
+<meta property="og:description" content="Тениски с черепи, жътвари, светци и надписи, които се помнят. Бели и черни, унисекс, от XS до XXL. Доставка за 1–3 работни дни и връщане до 30 дни.">
+<meta property="og:url" content="https://hoodflair.store/">
+<meta property="og:image" content="https://hoodflair.store/images/og/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Три тениски HoodFlair с дръзки принтове">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0808">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="images/icon-512.png" type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href="images/icon-180.png">
 <link rel="stylesheet" href="css/style.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -24,7 +39,7 @@
 <main id="main" tabindex="-1">
 
 <section class="hero" aria-labelledby="h1">
-  <div class="photo-bg"><img src="images/hero.webp" alt="Мъж с бяла тениска вечеря, седнал на каменен зид във Велико Търново" fetchpriority="high"></div>
+  <div class="photo-bg"><img src="images/hero.webp" alt="Мъж с бяла тениска вечеря, седнал на каменен зид във Велико Търново" width="858" height="900" fetchpriority="high"></div>
   <div class="copy">
     <h1 id="h1"><span><i style="--i:0">Дръзки</i></span> <span><i style="--i:1">принтове.</i></span> <span><i style="--i:2">Без извинения.</i></span></h1>
     <p>Тениски за улицата, за залата и за вечеря на зида.</p>
@@ -47,9 +62,9 @@
 <section class="models">
   <h2>Така стоят на живо</h2>
   <figure><div class="ink"><img src="images/m-hustle.webp" alt="Жена в ресторант с черна тениска Patron Saint of Hustle" loading="lazy"></div>
-    <figcaption><a href="product.html#patron-saint">Patron Saint of Hustle</a></figcaption></figure>
+    <figcaption><a href="teniski/patron-saint.html">Patron Saint of Hustle</a></figcaption></figure>
   <figure><div class="ink" style="--d:.15s"><img src="images/m-fear.webp" alt="Мъж на покрив с бяла тениска Hood Reaper: Fear None" loading="lazy" style="object-position:50% 12%"></div>
-    <figcaption><a href="product.html#fear-none">Hood Reaper: Fear None</a></figcaption></figure>
+    <figcaption><a href="teniski/fear-none.html">Hood Reaper: Fear None</a></figcaption></figure>
 </section>
 
 <section class="rack" aria-labelledby="rack-h">
@@ -106,6 +121,7 @@
 </dialog>
 <p id="live" class="vh" role="status"></p>
 <script src="js/products.js"></script>
+<script src="js/render.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

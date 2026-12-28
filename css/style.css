@@ -48,13 +48,16 @@ button,select{font:inherit;color:inherit}
 
 /* Начало */
 .hero{position:relative;overflow:hidden;background:var(--black);color:var(--white);min-height:calc(100svh - var(--bar));display:flex;align-items:flex-end;isolation:isolate}
-.photo-bg{position:absolute;inset:0;z-index:-2;overflow:hidden}
-.photo-bg img{width:118%;max-width:none;height:112%;object-fit:cover;object-position:0 14%;transform:translateY(calc(var(--drift,0)*9%))}
-.js .photo-bg{animation:pull 2.2s var(--press) both;transform-origin:62% 26%}
-@keyframes pull{from{transform:scale(1.7)}}
-.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgb(12 8 8/.88) 0,rgb(12 8 8/.7) 30%,rgb(12 8 8/0) 62%),linear-gradient(0deg,rgb(12 8 8/.5),rgb(12 8 8/0) 40%)}
-.hero .copy{padding:0 var(--gut) clamp(32px,6vh,72px);max-width:min(46vw,760px)}
-.hero h1{font-size:clamp(64px,min(9.4vw,19vh),170px);line-height:.82}
+/* Снимката се вижда цяла: висока е колкото екрана и стои вдясно, без да се реже и опъва */
+.photo-bg{position:absolute;inset:0 0 0 auto;z-index:-2;aspect-ratio:858/900;height:100%;max-width:100%}
+.photo-bg img{width:100%;height:100%;object-fit:contain;object-position:100% 50%}
+.js .photo-bg{animation:pull 2.2s var(--press) both;transform-origin:100% 50%}
+@keyframes pull{from{transform:scale(1.12);opacity:0}}
+.hero{--pw:calc((100svh - var(--bar))*.954)}
+.hero::before{content:"";position:absolute;inset:0 0 0 auto;width:var(--pw);z-index:-1;background:linear-gradient(90deg,var(--black),rgb(12 8 8/0) 7%)}
+@media(max-aspect-ratio:8/5){.hero::before{background:linear-gradient(90deg,var(--black),rgb(12 8 8/.6) 16%,rgb(12 8 8/0) 42%)}}
+.hero .copy{padding:0 var(--gut) clamp(32px,6vh,72px);max-width:max(46vw,calc(100vw - var(--pw)))}
+.hero h1{font-size:clamp(64px,min(9vw,17.5vh),170px);line-height:.82}
 .hero h1 span{display:block;overflow:clip;overflow-clip-margin:.1em}
 .hero h1 i{display:block;font-style:normal}
 .js .hero h1 i{animation:rise .8s var(--press) calc(.7s + var(--i)*.13s) backwards}
@@ -163,8 +166,8 @@ footer p{flex-basis:100%;font-size:16px}
 /* Каталог: цветни полета, от които тениската изскача */
 .tiles{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(36px,3.6vw,60px) clamp(16px,1.8vw,30px)}
 .tiles .wide{grid-column:span 2}
-.tiles li{grid-row:span 2;display:grid;grid-template-rows:subgrid;row-gap:0}
-.tile{grid-row:span 2;display:grid;grid-template-rows:subgrid;row-gap:0;text-decoration:none}
+.tiles li{grid-row:span 2;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;row-gap:0}
+.tile{grid-row:span 2;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;row-gap:0;text-decoration:none}
 .tile:focus-visible{outline-offset:8px}
 .pane{position:relative;display:flex;isolation:isolate}
 li:not(.wide) .pane{aspect-ratio:4/5}
@@ -176,7 +179,7 @@ li:not(.wide) .pane{aspect-ratio:4/5}
 .pop img{position:absolute;left:3%;top:-5%;width:94%;height:104%;object-fit:contain;filter:drop-shadow(0 16px 14px rgb(12 8 8/.32))}
 .shot{flex:0 0 50%;width:50%;height:100%;position:absolute;right:0;object-fit:cover;object-position:50% 90%;transition:clip-path .7s var(--press)}
 .shot.high{object-position:50% 25%}
-.wide .pane{min-height:320px}.wide .pop{flex:0 0 50%}
+.wide .pane{min-height:calc((100vw - 2*var(--gut) - 3*clamp(16px,1.8vw,30px))/4*1.25)}.wide .pop{flex:0 0 50%}
 .wide .pane::before{background:repeating-conic-gradient(from var(--spin) at 25% 52%,var(--ray) 0 6deg,transparent 6deg 12deg) var(--f)}
 @media(hover:hover){
   .tile:hover .pane::before{--spin:24deg;--ray:var(--r)}
@@ -253,6 +256,9 @@ li:not(.wide) .pane{aspect-ratio:4/5}
 .buy summary::after{content:"+";font:800 30px/1 var(--display)}.buy [open] summary::after{content:"−"}
 .buy details p{padding-bottom:20px}
 
+/* Лента за поръчка на телефон */
+.dock{display:none}
+
 /* Прозорци */
 dialog{border:0;padding:0;color:var(--black);background:var(--white)}
 dialog::backdrop{background:rgb(12 8 8/.72)}
@@ -268,10 +274,12 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   .bar nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--black);flex-direction:column;padding:8px 0 20px}
   .bar nav.open{display:flex}
   .bar nav a,.bar nav a.ig{padding:0 var(--gut);margin:0;min-height:56px;font:800 32px/1 var(--display);background:none;align-self:auto}
-  .photo-bg img{width:100%;object-position:52% 0}
-  .hero::before{background:linear-gradient(0deg,rgb(12 8 8/.94) 12%,rgb(12 8 8/.66) 42%,rgb(12 8 8/0) 72%)}
-  .hero .copy{max-width:none}
-  .hero h1{font-size:clamp(60px,17vw,120px)}
+  .hero{flex-direction:column;align-items:stretch;justify-content:flex-start;min-height:0}
+  .photo-bg{position:relative;inset:auto;z-index:0;width:100%;height:auto;max-height:64svh;overflow:hidden}
+  .photo-bg img{object-position:50% 50%}
+  .hero::before{display:none}
+  .hero .copy{max-width:none;padding-top:22px;padding-bottom:30px}
+  .hero h1{font-size:clamp(56px,min(17vw,11svh),120px)}
   .hero p{font-size:19px;margin:14px 0 20px}
   .insta,.facts,.product{grid-template-columns:minmax(0,1fr)}
   .models{display:flex;flex-direction:column;gap:32px}.models h2{align-self:auto;margin:0}
@@ -282,16 +290,25 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   .pin li{padding:6px 0 6px 16px}.pin li b{font-size:24px}.pin li span{font-size:16px;line-height:1.3;display:block}
   .stack{width:min(70%,36vh);--k:.62;translate:0 6%}
   .terms div{grid-template-columns:minmax(0,1fr)}
+  .wide .pane{min-height:320px}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 14px}
   .tag{flex-direction:column;gap:8px}
   .shop-head{min-height:0;padding-top:58vw}.fan{width:auto;left:var(--gut);height:62vw;bottom:auto}.fan img{top:8%!important}
   .gallery{position:static}.shots{height:auto;aspect-ratio:4/5;min-height:0}
   footer ul{margin-left:0}
+  .dock{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;align-items:stretch;background:var(--black);color:var(--white);padding-bottom:env(safe-area-inset-bottom);transition:transform .3s var(--press),visibility .3s}
+  .dock.away{transform:translateY(100%);visibility:hidden}
+  .dock div{flex:1;min-width:0;padding:10px var(--gut);display:grid;align-content:center;gap:4px}
+  .dock b{font-weight:600;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dock span{font:800 28px/1 var(--display)}
+  .dock .btn{flex:none;min-height:70px;padding:0 30px;font-size:28px}
+  body:has(.dock) footer{padding-bottom:120px}
 }
+@media(min-width:600px) and (max-width:900px){.photo-bg{max-height:50svh}.photo-bg img{object-position:0 50%}.photo-bg{padding-left:var(--gut)}}
 /* Без движение: системна настройка или бутонът „Спри движението“ */
 .still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
 .still{scroll-behavior:auto}
 .still .layers{height:auto}.still .pin{position:relative;top:0;min-height:640px}
 .still .pin li{opacity:1}.still .tape div p+p{display:none}
 .still .js-ink,.still .ink>img{clip-path:none!important}
-@media print{.js .ink>img{clip-path:none}.tape,.hang{display:none}}
+@media print{.dock{display:none!important}.js .ink>img{clip-path:none}.tape,.hang{display:none}}
