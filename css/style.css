@@ -99,28 +99,32 @@ button,select{font:inherit;color:inherit}
 .models figcaption{padding-top:14px}
 .models figcaption a{display:inline-block;padding:8px 0;font-weight:700;text-underline-offset:4px;text-decoration-thickness:2px}
 
-/* Въртележка: златните лъчи са ореолът от принтовете и се въртят с плъзгането */
-.rack{position:relative;isolation:isolate;overflow:hidden;background:var(--gold);padding:clamp(40px,4vw,64px) 0 clamp(44px,4vw,64px)}
-.rack::before{content:"";position:absolute;z-index:-1;left:50%;top:54%;width:240vmax;aspect-ratio:1;translate:-50% -50%;rotate:calc(var(--turn,0)*1deg);
-  background:repeating-conic-gradient(var(--gold-2) 0 6deg,var(--gold) 6deg 12deg)}
+/* Закачалката: тениските висят на тръба, местят се с ръка и се люлеят */
+.rack{position:relative;isolation:isolate;overflow:hidden;color:var(--black);padding:clamp(40px,4vw,64px) 0 clamp(44px,4vw,64px);
+  background:radial-gradient(ellipse 60% 70% at 50% 46%,#f9cb5c,var(--gold) 60%,var(--gold-2))}
 .rack header{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between;padding:0 var(--gut)}
 .arrows{display:flex;gap:10px}
 .arrows button{width:60px;height:60px;border:0;background:var(--black);color:var(--white);cursor:pointer;display:grid;place-items:center;transition:background .2s}
-.arrows button:hover:not([aria-disabled=true]){background:var(--red)}
-.arrows [aria-disabled=true]{opacity:.4;cursor:default}
+.arrows button:hover{background:var(--red)}
 .arrows svg{width:28px}
-.rail{--w:clamp(300px,min(31vw,52vh),480px);position:relative;list-style:none;margin-top:8px;padding:20px calc(50% - var(--w)/2) 28px;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-.rail::-webkit-scrollbar{display:none}
-.rail li{flex:0 0 var(--w);scroll-snap-align:center}
-.rail a{display:block;text-decoration:none;text-align:center}
-.rail a:focus-visible{outline-offset:-6px}
-.rail .tee{aspect-ratio:1;position:relative;transform:scale(calc(.66 + var(--near,0)*.34)) rotate(calc(var(--side,0)*5deg));transform-origin:50% 60%}
-.rail .tee img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 18px 14px rgb(70 40 0/.28));transition:transform .4s var(--press)}
-.rail a:hover .tee img{transform:translateY(-10px)}
-.rail b{display:block;font:900 clamp(30px,2.9vw,46px)/1 var(--display);margin-top:14px;text-wrap:balance}
-.rail span{display:inline-block;margin-top:12px;padding:8px 16px;font:800 24px/1 var(--display);background:var(--black);color:var(--white)}
-.rail .soon{background:none;color:var(--black);box-shadow:inset 0 0 0 2px var(--black)}
-.rack .more{text-align:center;padding:12px var(--gut) 0}
+.hang{--h:clamp(290px,min(47vh,38vw),540px);position:relative;height:calc(var(--h)*1.27);margin-top:14px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.hang.held{cursor:grabbing}
+.rod{position:absolute;left:0;right:0;top:calc(var(--h)*.075);height:14px;z-index:0;background:linear-gradient(#5a5150,#2a2222 35%,var(--black));box-shadow:0 16px 14px rgb(70 40 0/.28)}
+.hang ul{list-style:none;padding:0;position:absolute;inset:0}
+.hang li{position:absolute;left:50%;top:calc(var(--h)*.075 + 7px);width:0;height:0;will-change:transform}
+.hang li[hidden]{display:none}
+.hang a{position:absolute;top:calc(var(--h)*-.045);left:calc(var(--h)*-.42);width:calc(var(--h)*.84);height:calc(var(--h)*1.2);cursor:inherit;-webkit-user-drag:none;-webkit-touch-callout:none}
+.hang a:focus-visible{outline-offset:-2px}
+.hang svg{position:absolute;left:50%;top:0;width:calc(var(--h)*.6);translate:-50% 0;overflow:visible}
+.hang img{position:absolute;left:50%;top:calc(var(--h)*.175);height:var(--h);width:auto;max-width:none;translate:-50% 0;pointer-events:none;filter:drop-shadow(10px 22px 14px rgb(70 40 0/.3))}
+.pick{text-align:center;padding:6px var(--gut) 0;min-height:140px}
+.pick b{display:block;font:900 clamp(38px,4vw,62px)/1 var(--display);text-wrap:balance}
+.pick div{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:center;margin-top:16px}
+.pick span{font:800 32px/1 var(--display)}
+.js .pick.swap>*{animation:pickin .35s var(--press)}
+@keyframes pickin{from{opacity:0;transform:translateY(14px)}}
+.rack .more{text-align:center;padding:14px var(--gut) 0}
+.rack .more a{display:inline-block;padding:10px 0;font-weight:700;text-underline-offset:4px;text-decoration-thickness:2px}
 
 /* Слоевете */
 .layers{background:var(--black);color:var(--white);height:340vh;position:relative}
@@ -271,7 +275,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
   .hero p{font-size:19px;margin:14px 0 20px}
   .insta,.facts,.product{grid-template-columns:minmax(0,1fr)}
   .models{display:flex;flex-direction:column;gap:32px}.models h2{align-self:auto;margin:0}
-  .rail{--w:72vw}
+  .hang{--h:clamp(230px,min(46svh,76vw),460px)}
   .pin{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:20px var(--gut) 0;align-items:start}
   .pin h2{font-size:46px}
   .pin ol{margin-top:12px;gap:0;grid-template-columns:1fr 1fr;column-gap:14px}
@@ -290,4 +294,4 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
 .still .layers{height:auto}.still .pin{position:relative;top:0;min-height:640px}
 .still .pin li{opacity:1}.still .tape div p+p{display:none}
 .still .js-ink,.still .ink>img{clip-path:none!important}
-@media print{.js .ink>img{clip-path:none}.tape,.arrows{display:none}}
+@media print{.js .ink>img{clip-path:none}.tape,.hang{display:none}}

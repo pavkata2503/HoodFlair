@@ -1,4 +1,4 @@
-// Общо за всички страници: движение, меню, въртележка, каталог, продукт.
+// Общо за всички страници: движение, меню, закачалка, каталог, продукт.
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement;
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -57,31 +57,128 @@ $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d 
 $$('[data-sizes]').forEach(b => b.addEventListener('click', () => $('#sizes').showModal()));
 $$('[data-instagram]').forEach(a => a.href = SHOP.instagram);
 
-/* ---- Въртележка на началната страница ---- */
-const rail = $('.rail');
-if (rail) {
-  rail.innerHTML = PRODUCTS.slice(0, 10).map(p => `<li><a href="product.html#${p.id}"><div class="tee"><img src="${pic(p)}" alt="${p.alt}"></div><b>${p.name}</b>${priceTag(p)}</a></li>`).join('');
-  const items = [...rail.children], [prev, next] = $$('.arrows button');
-  let at = 1;
-  const width = () => items[0].offsetWidth;
-  const go = i => rail.scrollTo({ left: i * width(), behavior: still ? 'auto' : 'smooth' });
-  // Средната тениска е голяма, съседните се смаляват и накланят, лъчите се завъртат
-  const pose = () => {
-    const x = rail.scrollLeft / width();
-    items.forEach((li, i) => {
-      const d = i - x;
-      li.style.setProperty('--near', Math.max(0, 1 - Math.abs(d)).toFixed(3));
-      li.style.setProperty('--side', Math.max(-1, Math.min(1, d)).toFixed(3));
-    });
-    $('.rack').style.setProperty('--turn', still ? 0 : (x * 12).toFixed(2));
-    at = Math.round(x);
-    prev.setAttribute('aria-disabled', at < 1); next.setAttribute('aria-disabled', at > items.length - 2);
+/* ---- Закачалка с тениски на началната страница ---- */
+const hang = $('.hang');
+if (hang) {
+  const N = PRODUCTS.length, ul = $('ul', hang), pick = $('.pick'), [prev, next] = $$('.arrows button');
+  const hanger = '<svg viewBox="0 0 300 120" aria-hidden="true"><path d="M150 66V44c0-9 17-10 17-25a17 17 0 0 0-34-2" fill="none" stroke="#3b3130" stroke-width="6" stroke-linecap="round"/><path d="M150 58c-10 0-16 5-26 11L40 104c-8 4-6 13 3 13h214c9 0 11-9 3-13l-84-35c-10-6-16-11-26-11z" fill="#c98d4e"/><path d="M150 58c-10 0-16 5-26 11L74 90c40-16 112-16 152 0l-50-21c-10-6-16-11-26-11z" fill="#e2ad70"/></svg>';
+  ul.innerHTML = PRODUCTS.map(p => `<li hidden><a href="product.html#${p.id}" tabindex="-1" draggable="false">${hanger}<img data-src="${pic(p)}" alt="${p.name}: ${p.alt}" draggable="false"></a></li>`).join('');
+  const tees = [...ul.children].map(li => ({ li, a: $('a', li), img: $('img', li), ang: 0, w: 0 }));
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const wrap = d => ((d + N / 2) % N + N) % N - N / 2;   // редицата е безкрайна
+  let x = 0, v = 0, goal = 0, held = false, now = -1, step = 200, reach = 5, raf = 0, last = 0, still0 = 0, inView = false;
+
+  const measure = () => {
+    const h = hang.clientHeight / 1.27;
+    step = h * (innerWidth > 900 ? .43 : .47);
+    reach = Math.min((N - 1) / 2, Math.ceil(hang.clientWidth / 2 / step) + 1);
   };
-  prev.onclick = () => go(Math.max(0, at - 1)); next.onclick = () => go(Math.min(items.length - 1, at + 1));
-  rail.addEventListener('scroll', pose, { passive: true });
-  addEventListener('resize', pose);
-  rail.scrollLeft = width(); pose();
-  $$('[data-total]').forEach(el => el.textContent = PRODUCTS.length);
+  const name = i => {
+    if (i === now) return;
+    now = i;
+    const p = PRODUCTS[i];
+    tees.forEach((t, k) => t.a.tabIndex = k === i ? 0 : -1);
+    pick.innerHTML = `<b>${p.name}</b><div><span>${p.price ? eur(p.price) : 'Очаквай скоро'}</span><a class="btn" href="product.html#${p.id}">Виж тениската</a></div>`;
+    pick.classList.remove('swap'); void pick.offsetWidth; pick.classList.add('swap');
+  };
+  const paint = () => {
+    tees.forEach((t, i) => {
+      const d = wrap(i - x), n = Math.abs(d), out = n > reach;
+      if (t.li.hidden !== out) t.li.hidden = out;
+      if (out) { t.ang = t.w = 0; return; }
+      if (!t.img.src) t.img.src = t.img.dataset.src;
+      const near = Math.min(1, n), side = Math.sign(d);
+      // В средата тениската е с лице към теб, настрани се обръща като на истинска закачалка
+      const px = d * step + side * near * step * .34, turn = side * -56 * near * near * (3 - 2 * near), size = 1 - .14 * near;
+      t.li.style.zIndex = Math.round(100 - n * 10);
+      t.li.style.transform = `translateX(${px.toFixed(1)}px) rotate(${t.ang.toFixed(2)}deg) skewX(${(t.ang * -.25).toFixed(2)}deg) perspective(1100px) rotateY(${turn.toFixed(1)}deg) scale(${size.toFixed(3)})`;
+    });
+    name(((Math.round(held ? x : goal) % N) + N) % N);
+  };
+  const tick = t => {
+    const dt = Math.min(.032, (t - last) / 1000 || .016); last = t;
+    if (!held) {
+      // Пружина към най-близката тениска
+      v += (-70 * (x - goal) - 14 * v) * dt; x += v * dt;
+    } else v *= Math.exp(-dt * 9);
+    const lean = clamp(v * -3.2, -21, 21);
+    let busy = held || Math.abs(v) > .004 || Math.abs(x - goal) > .001;
+    tees.forEach((q, i) => {
+      if (q.li.hidden) return;
+      // Всяка тениска е махало със свой ритъм, затова не се люлеят в крак
+      const k = 62 + (i * 37 % 23);
+      q.w += (-k * (q.ang - lean) - 3.1 * q.w) * dt; q.ang = clamp(q.ang + q.w * dt, -32, 32);
+      if (Math.abs(q.w) > .15 || Math.abs(q.ang) > .05) busy = true;
+    });
+    paint();
+    if (busy && inView) raf = requestAnimationFrame(tick);
+    else { raf = 0; if (!held) { x = goal; v = 0; tees.forEach(q => q.ang = q.w = 0); paint(); } }
+  };
+  const wake = () => { if (!raf && inView) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const go = i => { goal = i; if (still) { x = goal; v = 0; paint(); } else wake(); };
+
+  // Ръката: хващане, дърпане, хвърляне
+  let sx = 0, sy = 0, lx = 0, lt = 0, moved = false, down = false;
+  hang.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    down = true; moved = false; sx = lx = e.clientX; sy = e.clientY; lt = e.timeStamp;
+  });
+  addEventListener('pointermove', e => {
+    if (!down) return;
+    if (!moved) {
+      if (Math.abs(e.clientX - sx) < 6) return;
+      moved = held = true; v = 0; lx = e.clientX; hang.classList.add('held');
+      try { hang.setPointerCapture(e.pointerId); } catch { /* пръстът вече е вдигнат */ }
+    }
+    const dx = (e.clientX - lx) / step, dt = Math.max(.008, (e.timeStamp - lt) / 1000);
+    x -= dx; v = clamp(v * .6 - dx / dt * .4, -14, 14); lx = e.clientX; lt = e.timeStamp;
+    if (still) paint(); else wake();
+  });
+  const drop = () => {
+    if (!down) return;
+    down = false; if (!held) return;
+    held = false; hang.classList.remove('held');
+    go(Math.round(x + clamp(v * .22, -4, 4)));
+  };
+  addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+  hang.addEventListener('dragstart', e => e.preventDefault());
+  hang.addEventListener('click', e => {
+    const a = e.target.closest('a');
+    if (moved) { e.preventDefault(); moved = false; return; }
+    if (!a) return;
+    const i = tees.findIndex(t => t.a === a), d = Math.round(wrap(i - goal));
+    if (d) { e.preventDefault(); go(goal + d); }   // странична тениска идва в средата, средната се отваря
+  });
+  // Минаваш с ръка покрай тениските и те се полюшват
+  let hx = 0, ht = 0;
+  hang.addEventListener('pointermove', e => {
+    if (still || held || e.pointerType === 'touch') return;
+    const s = (e.clientX - hx) / Math.max(8, e.timeStamp - ht); hx = e.clientX; ht = e.timeStamp;
+    const t = tees.find(t => t.a === e.target.closest('a'));
+    if (t && Math.abs(s) < 12) { t.w -= clamp(s * 9, -26, 26); wake(); }
+  });
+  hang.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault(); x += e.deltaX / step * .6; v = clamp(e.deltaX * .06, -8, 8);
+    clearTimeout(still0); held = true; still0 = setTimeout(() => { held = false; go(Math.round(x)); }, 110);
+    if (still) paint(); else wake();
+  }, { passive: false });
+  hang.addEventListener('keydown', e => {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
+    e.preventDefault(); go(goal + d); paint(); tees[now].li.hidden = false; tees[now].a.focus({ preventScroll: true });
+  });
+  prev.onclick = () => go(goal - 1); next.onclick = () => go(goal + 1);
+
+  measure(); paint();
+  addEventListener('resize', () => { measure(); paint(); });
+  let first = true;
+  new IntersectionObserver(([e]) => {
+    inView = e.isIntersecting;
+    if (!inView) return;
+    if (first && !still) { first = false; x = goal - 5; }   // при първо виждане редицата се плъзва на мястото си
+    first = false; wake();
+  }, { threshold: .25 }).observe(hang);
+  $$('[data-total]').forEach(el => el.textContent = N);
 }
 
 /* ---- Каталог ---- */
