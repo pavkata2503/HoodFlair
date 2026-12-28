@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HF Bias | Индикатор за TradingView</title>
+<meta name="description" content="Ключови нива, ликвидност и посока за деня направо на графиката.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Към съдържанието</a>
+<header class="top">
+  <a class="mark" href="#main">HF Bias</a>
+  <a class="cta small" href="#access">Достъп</a>
+</header>
+
+<main id="main" tabindex="-1">
+<div class="stage">
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <section class="hero">
+    <h1><span>Нивата</span> <span>се чертаят</span> <span>сами.</span></h1>
+    <p>HF Bias е индикатор за TradingView. Показва ключовите нива, ликвидността и посоката за деня направо на графиката.</p>
+    <a class="cta" href="#access">Искам достъп</a>
+  </section>
+
+  <section class="story" aria-label="Един ден с индикатора">
+    <div class="pin">
+      <div class="side">
+        <ol class="steps">
+          <li><h2>Нощта оставя нива</h2><p>Азия, Лондон и премаркетът правят своите върхове и дъна. Индикаторът ги отбелязва, щом се оформят.</p></li>
+          <li><h2>Ню Йорк отваря</h2><p>В 9:30 цената тръгва нагоре, към върха от предния ден. Там стои ликвидността.</p></li>
+          <li><h2>Върхът е взет</h2><p>Цената минава над нивото и не остава там. Линията се прекъсва, за да видиш, че вече е използвана.</p></li>
+          <li><h2>Таблицата показва посока</h2><p>Ликвидността отгоре е взета, цената е под отварянето. Следващата е отдолу, при дъното на Азия.</p></li>
+        </ol>
+        <table class="bias">
+          <caption>Посока за деня</caption>
+          <tbody>
+            <tr><th scope="row">Ликвидност отгоре</th><td data-k="up"></td></tr>
+            <tr><th scope="row">Спрямо 9:30</th><td data-k="open"></td></tr>
+            <tr><th scope="row">Следваща цел</th><td data-k="next"></td></tr>
+            <tr class="sum"><th scope="row">Посока</th><td data-k="dir"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sample">Примерни данни. Часовете са в Ню Йорк.</p>
+    </div>
+  </section>
+</div>
+
+<section class="lab" aria-labelledby="lab-h">
+  <div class="lab-head">
+    <h2 id="lab-h">Само това, което гледаш</h2>
+    <p>Всяко ниво има собствена отметка. Пробвай ги тук, в индикатора работят по същия начин.</p>
+  </div>
+  <div class="board">
+    <div class="screen"><canvas id="demo" role="img" aria-label="Примерна графика с нивата, които си включил"></canvas></div>
+    <fieldset class="switches"><legend>Нива</legend></fieldset>
+  </div>
+</section>
+
+<section class="truth" aria-labelledby="truth-h">
+  <h2 id="truth-h">Инструмент, не обещание</h2>
+  <div class="cols">
+    <div><h3>Какво прави</h3><ul><li>Чертае ключовите нива вместо теб</li><li>Отбелязва коя ликвидност е взета</li><li>Събира условията за деня в една таблица</li></ul></div>
+    <div class="no"><h3>Какво не прави</h3><ul><li>Не гарантира печалба</li><li>Не отваря сделки вместо теб</li><li>Не замества твоя план и твоя риск</li></ul></div>
+  </div>
+</section>
+
+<section class="access" id="access" aria-labelledby="access-h">
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <div class="pass">
+    <h2 id="access-h">Достъп до HF Bias</h2>
+    <p class="price" id="price">Очаквай скоро</p>
+    <p id="note">Продажбите още не са отворени. Пиши ни и ще ти кажем първи, когато стартират.</p>
+    <a class="cta" id="buy" href="https://ig.me/m/hoodflairus" target="_blank" rel="noopener">Пиши ни в Instagram</a>
+  </div>
+  <div class="how">
+    <h3>Как ще работи</h3>
+    <ol><li>Купуваш достъп.</li><li>Пращаш потребителското си име в TradingView.</li><li>Индикаторът се появява при теб, в скриптовете с покана.</li></ol>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>HF Bias е помощен инструмент за анализ и обучение. Не е инвестиционен съвет. Търговията с финансови инструменти носи риск да загубиш пари, а минали движения не гарантират бъдещи резултати.</p>
+  <p>HF Bias не е свързан с TradingView. © 2026 HoodFlair</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
