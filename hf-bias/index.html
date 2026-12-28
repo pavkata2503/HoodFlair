@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../favicon.ico" sizes="48x48">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Към съдържанието</a>
@@ -33,17 +33,16 @@
         <ol class="steps">
           <li><h2>Нощта оставя нива</h2><p>Азия, Лондон и премаркетът правят своите върхове и дъна. Индикаторът ги отбелязва, щом се оформят.</p></li>
           <li><h2>Ню Йорк отваря</h2><p>В 9:30 цената тръгва нагоре, към върха от предния ден. Там стои ликвидността.</p></li>
-          <li><h2>Върхът е взет</h2><p>Цената минава над нивото и се връща. Линията спира там и става на точки, за да видиш, че вече е използвана.</p></li>
-          <li><h2>Таблицата показва посока</h2><p>Дневният профил се потвърждава и точките стигат -4. Това е прагът за шорт, а целта е дъното от предния ден.</p></li>
+          <li><h2>Върхът е взет</h2><p>Цената минава над нивото и не остава там. Линията се прекъсва, за да видиш, че вече е използвана.</p></li>
+          <li><h2>Таблицата показва посока</h2><p>Ликвидността отгоре е взета, цената е под отварянето. Следващата е отдолу, при дъното на Азия.</p></li>
         </ol>
         <table class="bias">
+          <caption>Посока за деня</caption>
           <tbody>
-            <tr class="sum"><th scope="row">Daily bias</th><td data-k="dir"></td><td data-k="sum"></td></tr>
-            <tr><th scope="row">Order flow (D)</th><td>Мечи</td><td>-1</td></tr>
-            <tr><th scope="row">Долар (DXY)</th><td>Силен</td><td>-1</td></tr>
-            <tr><th scope="row">Взета ликвидност</th><td data-k="liq"></td><td data-k="liqP"></td></tr>
-            <tr><th scope="row">Дневен профил</th><td data-k="dp"></td><td data-k="dpP"></td></tr>
-            <tr><th scope="row">Цел</th><td data-k="tgt"></td><td></td></tr>
+            <tr><th scope="row">Ликвидност отгоре</th><td data-k="up"></td></tr>
+            <tr><th scope="row">Спрямо 9:30</th><td data-k="open"></td></tr>
+            <tr><th scope="row">Следваща цел</th><td data-k="next"></td></tr>
+            <tr class="sum"><th scope="row">Посока</th><td data-k="dir"></td></tr>
           </tbody>
         </table>
       </div>
@@ -55,19 +54,19 @@
 <section class="lab" aria-labelledby="lab-h">
   <div class="lab-head">
     <h2 id="lab-h">Само това, което гледаш</h2>
-    <p>Всяка двойка връх и дъно и всяко отваряне имат своя отметка. Пробвай част от тях тук.</p>
+    <p>Всяко ниво има собствена отметка. Пробвай ги тук, в индикатора работят по същия начин.</p>
   </div>
   <div class="board">
     <div class="screen"><canvas id="demo" role="img" aria-label="Примерна графика с нивата, които си включил"></canvas></div>
-    <fieldset class="switches"><legend>Показвай</legend></fieldset>
+    <fieldset class="switches"><legend>Нива</legend></fieldset>
   </div>
 </section>
 
 <section class="truth" aria-labelledby="truth-h">
   <h2 id="truth-h">Инструмент, не обещание</h2>
   <div class="cols">
-    <div><h3>Какво прави</h3><ul><li>Чертае ключовите нива вместо теб</li><li>Отбелязва коя ликвидност е взета</li><li>Дава точки на осем условия и ги събира в една посока</li><li>Работи на графики от 1 до 15 минути</li></ul></div>
-    <div class="no"><h3>Какво не прави</h3><ul><li>Не гарантира печалба</li><li>Не дава сигнали за вход</li><li>Не следи календара с новини, деня го избираш ти</li><li>Не замества твоя план и твоя риск</li></ul></div>
+    <div><h3>Какво прави</h3><ul><li>Чертае ключовите нива вместо теб</li><li>Отбелязва коя ликвидност е взета</li><li>Събира условията за деня в една таблица</li></ul></div>
+    <div class="no"><h3>Какво не прави</h3><ul><li>Не гарантира печалба</li><li>Не отваря сделки вместо теб</li><li>Не замества твоя план и твоя риск</li></ul></div>
   </div>
 </section>
 
@@ -90,6 +89,6 @@
   <p>HF Bias е помощен инструмент за анализ и обучение. Не е инвестиционен съвет. Търговията с финансови инструменти носи риск да загубиш пари, а минали движения не гарантират бъдещи резултати.</p>
   <p>HF Bias не е свързан с TradingView. © 2026 HoodFlair</p>
 </footer>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

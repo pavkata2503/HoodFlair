@@ -26,14 +26,17 @@ const DAY = (() => {
   return out;
 })();
 const hi = (a, b) => Math.max(...DAY.slice(a, b).map(d => d.h)), lo = (a, b) => Math.min(...DAY.slice(a, b).map(d => d.l));
-// Имената и отметките са като в индикатора. at е свещта, от която започва линията, from е кога се появява
-const peak = (a, b, up) => { const p = up ? hi(a, b) : lo(a, b); return { p, at: DAY.findIndex((d, i) => i >= a && (up ? d.h : d.l) === p) }; };
-const pair = (id, bg, en, a, b) => [1, 0].map(up => ({ id: id + 'lh'[up], g: id, name: say(`${bg} ${up ? 'връх' : 'дъно'}`, `${en} ${up ? 'high' : 'low'}`), ...peak(a, b, up), from: b, up }));
 const LEVELS = [
-  { id: 'pdh', g: 'pd', name: 'PDH', p: 117.2, at: 0, from: 0, up: 1 }, { id: 'pdl', g: 'pd', name: 'PDL', p: 88.5, at: 0, from: 0, up: 0 },
-  { id: 'pwh', g: 'pw', name: 'PWH', p: 121.2, at: 0, from: 0, up: 1 }, { id: 'pwl', g: 'pw', name: 'PWL', p: 86.8, at: 0, from: 0, up: 0 },
-  ...pair('a', 'Азия', 'Asia', 0, 36), ...pair('l', 'Лондон', 'London', 48, 66), ...pair('p', 'Премаркет', 'Premarket', 60, OPEN),
-  ...[['o18', '18:00', 0], ['o0', '00:00', 36], ['o8', '8:30', 87], ['o9', '9:30', OPEN]].map(([id, name, i]) => ({ id, g: id, name, p: DAY[i].o, at: i, from: i, open: 1 })),
+  { id: 'pdh', name: say('Връх, преден ден', 'Previous day high'), p: 117.2, from: 0, up: 1 },
+  { id: 'pdl', name: say('Дъно, преден ден', 'Previous day low'), p: 88.5, from: 0, up: 0 },
+  { id: 'ah', name: say('Връх на Азия', 'Asia high'), p: hi(0, 36), from: 36, up: 1 },
+  { id: 'al', name: say('Дъно на Азия', 'Asia low'), p: lo(0, 36), from: 36, up: 0 },
+  { id: 'lh', name: say('Връх на Лондон', 'London high'), p: hi(48, 66), from: 66, up: 1 },
+  { id: 'll', name: say('Дъно на Лондон', 'London low'), p: lo(48, 66), from: 66, up: 0 },
+  { id: 'ph', name: say('Връх, премаркет', 'Premarket high'), p: hi(66, OPEN), from: OPEN, up: 1 },
+  { id: 'pl', name: say('Дъно, премаркет', 'Premarket low'), p: lo(66, OPEN), from: OPEN, up: 0 },
+  { id: 'o0', name: say('Отваряне 00:00', 'Midnight open'), p: DAY[36].o, from: 36, open: 1 },
+  { id: 'o9', name: say('Отваряне 9:30', '9:30 open'), p: DAY[OPEN].o, from: OPEN, open: 1 },
 ];
 LEVELS.forEach(l => { const k = DAY.findIndex((d, i) => i >= l.from && (l.up ? d.h > l.p : d.l < l.p)); l.taken = l.open || k < 0 ? Infinity : k; });
 const PDH = LEVELS[0], TAKEN = PDH.taken;
@@ -46,7 +49,6 @@ class Chart {
   constructor(cv) {
     this.cv = cv; this.c = cv.getContext('2d'); this.sparks = []; this.ring = null;
     this.lv = LEVELS.map(() => 0);            // колко е изтеглена всяка линия
-    this.cut = LEVELS.map(() => 0); this.used = 1;   // прибиране на взетите нива и дали се виждат
     this.v = { yaw: 0, pitch: 0, sx: 8, sy: 10, ox: 0, oy: 0, depth: 0, shown: N, labels: 1, grid: 0 };
     new ResizeObserver(() => this.size()).observe(cv); this.size();
   }
@@ -95,22 +97,19 @@ class Chart {
       }
       c.lineWidth = 1.2; this.poly(F, up ? `rgb(${G})` : '#07130b', up ? null : '#b9d3c3');
     }
-    // Нива: взетото ниво се прибира до свещта, която го е взела, и става на точки
+    // Нива: тънка линия, сияние и етикет. Взетото ниво е прекъснато
     const tags = [];
     LEVELS.forEach((l, j) => {
       const e = this.lv[j]; if (e < .01) return;
-      const taken = n > l.taken + .6; this.cut[j] = calm ? +taken : clamp(this.cut[j] + (taken ? dt : -dt) * 1.8);
-      const cut = ease(this.cut[j]), show = taken ? 1 - cut * (1 - this.used) : 1; if (show < .02) return;
-      const end = mix(l.at, mix(N + (D > 1 ? 14 : 1), Math.min(l.taken, N) + .5, cut), ease(e)), a = this.pt(l.at, l.p), b = this.pt(end, l.p), dim = taken ? .7 : 1;
-      c.globalAlpha = show;
-      if (D > 1) this.poly([this.pt(l.at, l.p, -D * .6), this.pt(end, l.p, -D * .6), this.pt(end, l.p, D * 2), this.pt(l.at, l.p, D * 2)], `rgba(${G},${.09 * dim})`);
-      c.setLineDash(taken ? [2, 5] : l.open ? [8, 6] : []);
-      if (!taken && !l.open) { this.line(a, b, `rgba(${G},.13)`, 9); this.line(a, b, `rgba(${G},.25)`, 4); }
-      this.line(a, b, l.open ? 'rgba(234,255,241,.75)' : `rgba(${G},${dim})`, taken ? 1.8 : 1.4); c.setLineDash([]); c.globalAlpha = 1;
-      if (!calm && !taken && !l.open && e > .98) {   // светлинка пробягва по нивото
-        const u = (t * .16 + j * .23) % 1, m = this.pt(mix(l.at, end, u), l.p); c.fillStyle = '#fff'; c.fillRect(m[0] - 9, m[1] - 1, 18, 2);
+      const taken = n > l.taken + .6, end = mix(l.from, N + (D > 1 ? 14 : 1), ease(e)), a = this.pt(l.from, l.p), b = this.pt(end, l.p), dim = taken ? .5 : 1;
+      if (D > 1) this.poly([this.pt(l.from, l.p, -D * .6), this.pt(end, l.p, -D * .6), this.pt(end, l.p, D * 2), this.pt(l.from, l.p, D * 2)], `rgba(${G},${.09 * dim})`);
+      c.setLineDash(taken ? [7, 6] : []);
+      if (!taken) { this.line(a, b, `rgba(${G},.13)`, 9); this.line(a, b, `rgba(${G},.25)`, 4); }
+      this.line(a, b, l.open ? `rgba(234,255,241,${.75 * dim})` : `rgba(${G},${dim})`, 1.4); c.setLineDash([]);
+      if (!calm && !taken && e > .98) {   // светлинка пробягва по нивото
+        const u = (t * .16 + j * .23) % 1, m = this.pt(mix(l.from, end, u), l.p); c.fillStyle = '#fff'; c.fillRect(m[0] - 9, m[1] - 1, 18, 2);
       }
-      if (v.labels > .05 && !taken) tags.push({ y: b[1], y0: b[1], x: b[0], l, e });
+      if (v.labels > .05) tags.push({ y: b[1], y0: b[1], x: b[0], l, taken, e });
     });
     // Етикетите се разместват, за да не се застъпват
     tags.sort((a, b) => a.y - b.y); for (let k = 1; k < tags.length; k++) tags[k].y = Math.max(tags[k].y, tags[k - 1].y + 19);
@@ -118,7 +117,7 @@ class Chart {
     c.font = `500 ${w < 700 ? 12 : 13}px Golos, sans-serif`; c.textBaseline = 'middle';
     tags.forEach(g => {
       c.globalAlpha = v.labels * clamp(g.e * 2 - 1); this.line([g.x, g.y0], [g.x + 9, g.y], `rgba(${G},.5)`, 1);
-      c.fillStyle = g.l.open ? '#eafff1' : `rgb(${G})`; c.fillText(g.l.name, g.x + 13, g.y); c.globalAlpha = 1;
+      c.fillStyle = g.taken ? '#9db8a7' : g.l.open ? '#eafff1' : `rgb(${G})`; c.fillText(g.l.name + (g.taken && w >= 700 ? say(', взет' + (g.l.up ? '' : 'о'), ', swept') : ''), g.x + 13, g.y); c.globalAlpha = 1;
     });
     // Искри, когато ликвидността е взета
     if (this.ring) { const r = this.ring; r.t += dt; const k = r.t / 1.1; if (k >= 1) this.ring = null; else for (const m of [1, .62]) { c.strokeStyle = `rgba(${G},${(1 - k) * m})`; c.lineWidth = 3 * (1 - k) + .5; c.beginPath(); c.ellipse(r.x, r.y, 420 * m * Math.sqrt(k), 420 * m * Math.sqrt(k), 0, 0, 6.29); c.stroke(); } }
@@ -135,13 +134,16 @@ function flip(el, to) {
   let k = 0; el.tm = setInterval(() => { k++; const n = Math.floor(k / 1.6);
     el.textContent = [...to].map((ch, i) => i < n || ch === ' ' ? ch : ABC[Math.random() * ABC.length | 0]).join(''); if (n >= to.length) clearInterval(el.tm); }, 32);
 }
-// Останалите условия в примера са 0. Прагът за посока е 4 точки, както е по подразбиране в индикатора
-const no = say('Няма', 'None'), flatBias = say('НЕУТРАЛНО', 'NEUTRAL'), swept = say('PDH, върна се', 'PDH, reclaimed');
-const ROWS = [
-  { liq: no, liqP: '0', dp: no, dpP: '0', tgt: no, dir: flatBias, sum: '-2' },
-  { liq: no, liqP: '0', dp: no, dpP: '0', tgt: '9:30', dir: flatBias, sum: '-2' },
-  { liq: swept, liqP: '-1', dp: no, dpP: '0', tgt: '9:30', dir: flatBias, sum: '-3' },
-  { liq: swept, liqP: '-1', dp: 'NY Reversal', dpP: '-1', tgt: 'PDL', dir: say('ШОРТ', 'SHORT'), sum: '-4' },
+const ROWS = EN ? [
+  { up: 'resting', open: 'not yet', next: 'none', dir: 'waiting' },
+  { up: 'resting', open: 'above', next: 'prev. day high', dir: 'waiting' },
+  { up: 'swept', open: 'above', next: 'none', dir: 'waiting' },
+  { up: 'swept', open: 'below', next: 'Asia low', dir: 'down' },
+] : [
+  { up: 'чака', open: 'още не', next: 'няма', dir: 'изчаква' },
+  { up: 'чака', open: 'отгоре', next: 'горният връх', dir: 'изчаква' },
+  { up: 'взета', open: 'отгоре', next: 'няма', dir: 'изчаква' },
+  { up: 'взета', open: 'отдолу', next: 'дъно на Азия', dir: 'надолу' },
 ];
 
 /* ---- Голямата сцена ---- */
@@ -151,7 +153,7 @@ addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.
 function setStep(k) {
   if (k === step) return; step = k;
   steps.forEach((s, i) => s.classList.toggle('on', i === k));
-  $$('[data-k]', bias).forEach(td => flip(td, ROWS[k][td.dataset.k])); bias.classList.toggle('set', k === 3);
+  $$('td', bias).forEach(td => flip(td, ROWS[k][td.dataset.k])); bias.classList.toggle('set', k === 3);
 }
 setStep(0);
 function frameScene(dt, t) {
@@ -175,7 +177,7 @@ function frameScene(dt, t) {
   shown += (want - shown) * (calm ? 1 : Math.min(1, dt * 9)); v.shown = shown;
   if (flat > .98 && was < TAKEN + .55 && shown >= TAKEN + .55) scene.burst(TAKEN + .5, PDH.p);
   LEVELS.forEach((l, i) => {
-    const on = flat < .3 ? ['pdh', 'pdl', 'al'].includes(l.id) : shown > l.from && ['pd', 'a', 'l', 'p', 'o9'].includes(l.g);
+    const on = flat < .3 ? ['pdh', 'al', 'lh'].includes(l.id) : shown > l.from && l.id !== 'pdl' && l.id !== 'o0' && l.id !== 'pl';
     scene.lv[i] = calm ? +on : clamp(scene.lv[i] + (on ? dt : -dt * 2) * 1.4);
   });
   setStep(p < .25 ? 0 : p < .43 ? 1 : p < .68 ? 2 : 3); side.classList.toggle('in', flat > .8);
@@ -186,11 +188,10 @@ function frameScene(dt, t) {
 }
 
 /* ---- Пробвай отметките ---- */
-const demo = new Chart($('#demo')), on = new Set(['pd', 'l', 'o9', 'used']), box = $('.switches');
-[['pd', 'Предишен ден', 'Previous day'], ['pw', 'Предишна седмица', 'Previous week'], ['a', 'Азия', 'Asia'], ['l', 'Лондон', 'London'], ['p', 'Премаркет', 'Premarket'],
-  ['o18', '18:00', '18:00'], ['o0', '00:00', '00:00'], ['o8', '8:30', '8:30'], ['o9', '9:30', '9:30'], ['used', 'Взетите нива', 'Swept levels']].forEach(([id, bg, en]) => {
-  const el = document.createElement('label'); el.innerHTML = `<span>${say(bg, en)}</span><input type="checkbox" role="switch"${on.has(id) ? ' checked' : ''}>`;
-  $('input', el).addEventListener('change', e => e.target.checked ? on.add(id) : on.delete(id)); box.append(el);
+const demo = new Chart($('#demo')), on = new Set(['pdh', 'al', 'o9']), box = $('.switches');
+LEVELS.forEach(l => {
+  const el = document.createElement('label'); el.innerHTML = `<span>${l.name}</span><input type="checkbox" role="switch"${on.has(l.id) ? ' checked' : ''}>`;
+  $('input', el).addEventListener('change', e => e.target.checked ? on.add(l.id) : on.delete(l.id)); box.append(el);
 });
 let cur = null, birth = 0;
 $('.screen').addEventListener('pointermove', e => { const r = demo.cv.getBoundingClientRect(); cur = [e.clientX - r.left, e.clientY - r.top]; });
@@ -199,8 +200,7 @@ function frameDemo(dt, t) {
   const { w, h, v, c } = demo, right = w < 700 ? 132 : 190, x0 = 16, y0 = 20, y1 = h - 34;
   v.sx = (w - right - x0) / N; v.sy = (y1 - y0) / (HIGH - LOW); v.ox = (x0 + w - right) / 2; v.oy = (y0 + y1) / 2;
   birth = calm ? N : Math.min(N, birth + dt * 62); v.shown = birth;
-  LEVELS.forEach((l, i) => { const y = on.has(l.g) && birth > l.from; demo.lv[i] = calm ? +y : clamp(demo.lv[i] + (y ? dt * 1.9 : -dt * 3.4)); });
-  demo.used = calm ? +on.has('used') : clamp(demo.used + (on.has('used') ? dt : -dt) * 3);
+  LEVELS.forEach((l, i) => { const y = on.has(l.id) && birth > l.from; demo.lv[i] = calm ? +y : clamp(demo.lv[i] + (y ? dt * 1.9 : -dt * 3.4)); });
   demo.draw(dt, t);
   c.fillStyle = '#9db8a7'; c.font = '12px Golos, sans-serif'; c.textAlign = 'center';
   for (const i of w < 700 ? [6, 36, 66, 93] : [6, 21, 36, 51, 66, 81, 93, 108]) c.fillText(clock(i), demo.pt(i, LOW)[0], h - 14); c.textAlign = 'left';
