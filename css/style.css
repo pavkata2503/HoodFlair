@@ -248,6 +248,13 @@ li:not(.wide) .pane{aspect-ratio:4/5}
 .szs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:30px!important}
 .szs b{flex-basis:100%}
 .szs span{display:grid;place-items:center;min-width:52px;height:46px;background:var(--cotton);font:800 22px/1 var(--display)}
+.szs label{position:relative;cursor:pointer}.szs input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+fieldset.szs{border:0;padding:0;min-width:0}.szs legend{font-weight:700;margin-bottom:8px}
+.szs input:checked+span{background:var(--black);color:var(--white)}.szs input:focus-visible+span{outline:3px solid var(--red);outline-offset:3px}
+.pick-size{color:var(--red);font-weight:700}
+#order{margin:auto;width:min(520px,calc(100vw - 32px));padding:24px}
+#order textarea{display:block;width:100%;margin:12px 0 18px;padding:12px;border:2px solid var(--black);font:400 17px/1.45 var(--body);resize:vertical}
+#order .btn{width:100%}
 .linkish{background:none;border:0;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:4px;cursor:pointer;font-weight:600}
 .buy .btn{width:100%;min-height:66px;font-size:30px;margin:10px 0 26px}
 .buy details{border-top:1px solid var(--black)}.buy details:last-of-type{border-bottom:1px solid var(--black)}

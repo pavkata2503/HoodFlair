@@ -49,10 +49,12 @@ function productHTML(p) {
       </section>
       <div class="buy"><a class="back" href="${base}shop.html">Всички тениски</a><h1>${p.name}</h1>
       <p class="price">${p.price ? eur(p.price) : 'Очаквай скоро'}</p><p>${p.about}</p><p>${p.tee === 'бяла' ? 'Бяла' : 'Черна'} тениска, принт ${p.side}. Унисекс кройка.</p>
-      <p class="szs"><b>Размери</b> ${SHOP.sizes.map(s => `<span>${s}</span>`).join(' ')}</p>
+      ${p.price
+    ? `<fieldset class="szs"><legend>Избери размер</legend>${SHOP.sizes.map(s => `<label><input type="radio" name="size" value="${s}"><span>${s}</span></label>`).join('')}</fieldset><p class="pick-size" hidden>Избери размер, за да поръчаш.</p>`
+    : `<p class="szs"><b>Размери</b> ${SHOP.sizes.map(s => `<span>${s}</span>`).join(' ')}</p>`}
       <button type="button" class="linkish">Таблица с размери</button>
-      <a class="btn red" href="${SHOP.instagram}">${p.price ? 'Поръчай в Instagram' : 'Следи за старта в Instagram'}</a>
+      <a class="btn red" href="${SHOP.instagram}"${p.price ? ' data-order' : ''}>${p.price ? 'Поръчай в Instagram' : 'Следи за старта в Instagram'}</a>
       <details open><summary>Пране</summary><p>На 30°. Без избелване и без гладене върху принта.</p></details>
       <details><summary>Доставка и връщане</summary><p>Доставка за 1–3 работни дни, безплатна над ${eur(SHOP.freeShipping)}. Връщане до 30 дни от получаването.</p></details></div>
-      <div class="dock"><div><b>${p.name}</b><span>${p.price ? eur(p.price) : 'Очаквай скоро'}</span></div><a class="btn red" href="${SHOP.instagram}">${p.price ? 'Поръчай' : 'Следи за старта'}</a></div>`;
+      <div class="dock"><div><b>${p.name}</b><span>${p.price ? eur(p.price) : 'Очаквай скоро'}</span></div><a class="btn red" href="${SHOP.instagram}"${p.price ? ' data-order' : ''}>${p.price ? 'Поръчай' : 'Следи за старта'}</a></div>`;
 }

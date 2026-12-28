@@ -4,6 +4,7 @@
 // След промяна тук пусни: node tools/build.mjs (обновява страниците в teniski/, каталога и sitemap.xml).
 const SHOP = {
   instagram: 'https://www.instagram.com/hoodflairus/',
+  chat: 'https://ig.me/m/hoodflairus',      // отваря направо чата, там пристигат поръчките
   freeShipping: 51.13,                     // 100 лв по фиксирания курс 1,95583
   sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
 };

@@ -217,6 +217,28 @@ if (product) {
   popIn(document);
   $('.linkish', product).onclick = () => $('#sizes').showModal();
 
+  // Поръчка: размер, готово съобщение, копиране и чатът в Instagram
+  const order = $('#order'), text = $('textarea', order), hint = $('.pick-size', product);
+  $$('[name=size]', product).forEach(r => r.addEventListener('change', () => { hint.hidden = true; }));
+  $$('[data-order]', product).forEach(b => b.addEventListener('click', e => {
+    e.preventDefault();
+    const size = $('[name=size]:checked', product);
+    if (!size) {
+      hint.hidden = false; say(hint.textContent);
+      $('.szs', product).scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+      $('[name=size]', product).focus({ preventScroll: true });
+      return;
+    }
+    text.value = `Здравей! Искам да поръчам:\n${p.name} (${p.tee}, принт ${p.side})\nРазмер: ${size.value}\nБрой: 1\nЦена: ${eur(p.price)}\n\nИме:\nТелефон:\nГрад и адрес или офис на куриер:`;
+    order.showModal();
+  }));
+  $('.btn', order).href = SHOP.chat;
+  $('.btn', order).addEventListener('click', () => {
+    // Чатът се отваря от самата връзка. Ако копирането е забранено, текстът остава маркиран
+    text.select();
+    navigator.clipboard?.writeText(text.value).then(() => say('Съобщението е копирано'), () => {});
+  });
+
   // Лентата долу на телефон се прибира, докато големият бутон се вижда
   const dock = $('.dock');
   new IntersectionObserver(([e]) => { dock.classList.toggle('away', e.isIntersecting); dock.inert = e.isIntersecting; }).observe($('.buy .btn'));
