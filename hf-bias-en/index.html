@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HF Bias | TradingView indicator</title>
+<meta name="description" content="Key levels, liquidity and daily bias, right on your chart.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="stylesheet" href="../hf-bias/style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="mark" href="#main">HF Bias</a>
+  <a class="cta small" href="#access">Access</a>
+</header>
+
+<main id="main" tabindex="-1">
+<div class="stage">
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <section class="hero">
+    <h1><span>Levels</span> <span>that draw</span> <span>themselves.</span></h1>
+    <p>HF Bias is a TradingView indicator. It puts key levels, liquidity and the daily bias right on your chart.</p>
+    <a class="cta" href="#access">Get access</a>
+  </section>
+
+  <section class="story" aria-label="One day with the indicator">
+    <div class="pin">
+      <div class="side">
+        <ol class="steps">
+          <li><h2>The night leaves levels</h2><p>Asia, London and the premarket each set a high and a low. The indicator marks them as soon as they form.</p></li>
+          <li><h2>New York opens</h2><p>At 9:30 price runs up toward the previous day high. That is where liquidity rests.</p></li>
+          <li><h2>The high is swept</h2><p>Price trades above the level and fails to hold. The line turns dashed, so you can see it has been used.</p></li>
+          <li><h2>The table shows a bias</h2><p>Liquidity above is swept and price is below the open. The next pool sits below, at the Asia low.</p></li>
+        </ol>
+        <table class="bias">
+          <caption>Daily bias</caption>
+          <tbody>
+            <tr><th scope="row">Liquidity above</th><td data-k="up"></td></tr>
+            <tr><th scope="row">Versus 9:30 open</th><td data-k="open"></td></tr>
+            <tr><th scope="row">Next target</th><td data-k="next"></td></tr>
+            <tr class="sum"><th scope="row">Bias</th><td data-k="dir"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sample">Sample data. Times are in New York.</p>
+    </div>
+  </section>
+</div>
+
+<section class="lab" aria-labelledby="lab-h">
+  <div class="lab-head">
+    <h2 id="lab-h">Only the levels you use</h2>
+    <p>Every level has its own switch. Try them here, they work the same way in the indicator.</p>
+  </div>
+  <div class="board">
+    <div class="screen"><canvas id="demo" role="img" aria-label="Sample chart with the levels you switched on"></canvas></div>
+    <fieldset class="switches"><legend>Levels</legend></fieldset>
+  </div>
+</section>
+
+<section class="truth" aria-labelledby="truth-h">
+  <h2 id="truth-h">A tool, not a promise</h2>
+  <div class="cols">
+    <div><h3>What it does</h3><ul><li>Draws the key levels for you</li><li>Marks which liquidity has been swept</li><li>Puts the day’s conditions in one table</li></ul></div>
+    <div class="no"><h3>What it doesn’t do</h3><ul><li>Guarantee profits</li><li>Place trades for you</li><li>Replace your plan or your risk rules</li></ul></div>
+  </div>
+</section>
+
+<section class="access" id="access" aria-labelledby="access-h">
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <div class="pass">
+    <h2 id="access-h">Access to HF Bias</h2>
+    <p class="price" id="price">Coming soon</p>
+    <p id="note">Sales are not open yet. Message us and you’ll be the first to know when they start.</p>
+    <a class="cta" id="buy" href="https://ig.me/m/hoodflairus" target="_blank" rel="noopener">Message us on Instagram</a>
+  </div>
+  <div class="how">
+    <h3>How it will work</h3>
+    <ol><li>Buy access.</li><li>Send us your TradingView username.</li><li>Find the indicator in your invite-only scripts.</li></ol>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>HF Bias is a tool for analysis and education. It is not investment advice. Trading financial instruments carries a risk of losing money, and past price moves do not guarantee future results.</p>
+  <p>HF Bias is not affiliated with TradingView. © 2026 HoodFlair</p>
+</footer>
+<script src="../hf-bias/app.js?v=2"></script>
+</body>
+</html>

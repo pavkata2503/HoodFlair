@@ -1,14 +1,15 @@
 // Когато отвориш продажбите, попълни тези две стойности и бутонът става „Купи достъп“.
 const SALE = { price: '', link: '' };      // например price: '29 € на месец', link: 'https://...'
 
+const EN = document.documentElement.lang === 'en', say = (bg, en) => EN ? en : bg;   // двете страници ползват този файл
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const G = '0,255,90', clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
 
 if (SALE.price && SALE.link) {
-  $('#price').textContent = SALE.price; $('#buy').textContent = 'Купи достъп'; $('#buy').href = SALE.link;
-  $('#note').textContent = 'Достъпът се дава на потребителското ти име в TradingView.'; $('.how h3').textContent = 'Как работи';
+  $('#price').textContent = SALE.price; $('#buy').textContent = say('Купи достъп', 'Buy access'); $('#buy').href = SALE.link;
+  $('#note').textContent = say('Достъпът се дава на потребителското ти име в TradingView.', 'Access is granted to your TradingView username.'); $('.how h3').textContent = say('Как работи', 'How it works');
 }
 
 /* ---- Един измислен ден: свещ на 10 минути, от 18:00 до 13:00 в Ню Йорк ---- */
@@ -26,16 +27,16 @@ const DAY = (() => {
 })();
 const hi = (a, b) => Math.max(...DAY.slice(a, b).map(d => d.h)), lo = (a, b) => Math.min(...DAY.slice(a, b).map(d => d.l));
 const LEVELS = [
-  { id: 'pdh', name: 'Връх, преден ден', p: 117.2, from: 0, up: 1 },
-  { id: 'pdl', name: 'Дъно, преден ден', p: 88.5, from: 0, up: 0 },
-  { id: 'ah', name: 'Връх на Азия', p: hi(0, 36), from: 36, up: 1 },
-  { id: 'al', name: 'Дъно на Азия', p: lo(0, 36), from: 36, up: 0 },
-  { id: 'lh', name: 'Връх на Лондон', p: hi(48, 66), from: 66, up: 1 },
-  { id: 'll', name: 'Дъно на Лондон', p: lo(48, 66), from: 66, up: 0 },
-  { id: 'ph', name: 'Връх, премаркет', p: hi(66, OPEN), from: OPEN, up: 1 },
-  { id: 'pl', name: 'Дъно, премаркет', p: lo(66, OPEN), from: OPEN, up: 0 },
-  { id: 'o0', name: 'Отваряне 00:00', p: DAY[36].o, from: 36, open: 1 },
-  { id: 'o9', name: 'Отваряне 9:30', p: DAY[OPEN].o, from: OPEN, open: 1 },
+  { id: 'pdh', name: say('Връх, преден ден', 'Previous day high'), p: 117.2, from: 0, up: 1 },
+  { id: 'pdl', name: say('Дъно, преден ден', 'Previous day low'), p: 88.5, from: 0, up: 0 },
+  { id: 'ah', name: say('Връх на Азия', 'Asia high'), p: hi(0, 36), from: 36, up: 1 },
+  { id: 'al', name: say('Дъно на Азия', 'Asia low'), p: lo(0, 36), from: 36, up: 0 },
+  { id: 'lh', name: say('Връх на Лондон', 'London high'), p: hi(48, 66), from: 66, up: 1 },
+  { id: 'll', name: say('Дъно на Лондон', 'London low'), p: lo(48, 66), from: 66, up: 0 },
+  { id: 'ph', name: say('Връх, премаркет', 'Premarket high'), p: hi(66, OPEN), from: OPEN, up: 1 },
+  { id: 'pl', name: say('Дъно, премаркет', 'Premarket low'), p: lo(66, OPEN), from: OPEN, up: 0 },
+  { id: 'o0', name: say('Отваряне 00:00', 'Midnight open'), p: DAY[36].o, from: 36, open: 1 },
+  { id: 'o9', name: say('Отваряне 9:30', '9:30 open'), p: DAY[OPEN].o, from: OPEN, open: 1 },
 ];
 LEVELS.forEach(l => { const k = DAY.findIndex((d, i) => i >= l.from && (l.up ? d.h > l.p : d.l < l.p)); l.taken = l.open || k < 0 ? Infinity : k; });
 const PDH = LEVELS[0], TAKEN = PDH.taken;
@@ -116,7 +117,7 @@ class Chart {
     c.font = `500 ${w < 700 ? 12 : 13}px Golos, sans-serif`; c.textBaseline = 'middle';
     tags.forEach(g => {
       c.globalAlpha = v.labels * clamp(g.e * 2 - 1); this.line([g.x, g.y0], [g.x + 9, g.y], `rgba(${G},.5)`, 1);
-      c.fillStyle = g.taken ? '#9db8a7' : g.l.open ? '#eafff1' : `rgb(${G})`; c.fillText(g.l.name + (g.taken && w >= 700 ? ', взет' + (g.l.up ? '' : 'о') : ''), g.x + 13, g.y); c.globalAlpha = 1;
+      c.fillStyle = g.taken ? '#9db8a7' : g.l.open ? '#eafff1' : `rgb(${G})`; c.fillText(g.l.name + (g.taken && w >= 700 ? say(', взет' + (g.l.up ? '' : 'о'), ', swept') : ''), g.x + 13, g.y); c.globalAlpha = 1;
     });
     // Искри, когато ликвидността е взета
     if (this.ring) { const r = this.ring; r.t += dt; const k = r.t / 1.1; if (k >= 1) this.ring = null; else for (const m of [1, .62]) { c.strokeStyle = `rgba(${G},${(1 - k) * m})`; c.lineWidth = 3 * (1 - k) + .5; c.beginPath(); c.ellipse(r.x, r.y, 420 * m * Math.sqrt(k), 420 * m * Math.sqrt(k), 0, 0, 6.29); c.stroke(); } }
@@ -126,14 +127,19 @@ class Chart {
 }
 
 /* ---- Таблицата: буквите се превъртат до новата стойност ---- */
-const ABC = 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЯ0123456789';
+const ABC = say('АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЯ0123456789', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789');
 function flip(el, to) {
   if (el.dataset.v === to) return; el.dataset.v = to; clearInterval(el.tm);
   if (calm) { el.textContent = to; return; }
   let k = 0; el.tm = setInterval(() => { k++; const n = Math.floor(k / 1.6);
     el.textContent = [...to].map((ch, i) => i < n || ch === ' ' ? ch : ABC[Math.random() * ABC.length | 0]).join(''); if (n >= to.length) clearInterval(el.tm); }, 32);
 }
-const ROWS = [
+const ROWS = EN ? [
+  { up: 'resting', open: 'not yet', next: 'none', dir: 'waiting' },
+  { up: 'resting', open: 'above', next: 'prev. day high', dir: 'waiting' },
+  { up: 'swept', open: 'above', next: 'none', dir: 'waiting' },
+  { up: 'swept', open: 'below', next: 'Asia low', dir: 'down' },
+] : [
   { up: 'чака', open: 'още не', next: 'няма', dir: 'изчаква' },
   { up: 'чака', open: 'отгоре', next: 'горният връх', dir: 'изчаква' },
   { up: 'взета', open: 'отгоре', next: 'няма', dir: 'изчаква' },
