@@ -19,7 +19,8 @@ a{color:inherit}
 
 .top{position:fixed;inset:0 0 auto;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px var(--gut);pointer-events:none;background:linear-gradient(#000 35%,transparent)}
 .top>*{pointer-events:auto}
-.mark{font:700 19px/1 var(--display);text-decoration:none;padding:12px 0}
+.mark{font:700 19px/1 var(--display);text-decoration:none;padding:6px 0}
+.mark small{display:block;margin-top:6px;font:500 13px/1 var(--body);color:var(--dim)}
 .cta{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:0 34px;background:var(--g);color:var(--k);font:600 17px/1 var(--display);text-decoration:none;isolation:isolate;overflow:hidden}
 /* При посочване през бутона минава свещ */
 .cta::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--ink);transform:scaleY(0);transform-origin:bottom;transition:transform .45s var(--snap)}
