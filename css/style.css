@@ -14,6 +14,7 @@
 html{scroll-behavior:smooth;scroll-padding-top:var(--bar)}
 body{font:400 18px/1.55 var(--body);color:var(--black);background:var(--white);overflow-x:clip}
 img{max-width:100%;display:block}
+main{overflow-x:clip}
 a{color:inherit}
 h1,h2,h3{font-family:var(--display);font-weight:900;line-height:.92;letter-spacing:-.005em;text-wrap:balance}
 h2{font-size:clamp(44px,6.4vw,96px)}
@@ -266,6 +267,34 @@ fieldset.szs{border:0;padding:0;min-width:0}.szs legend{font-weight:700;margin-b
 /* Лента за поръчка на телефон */
 .dock{display:none}
 
+/* Едри редове, които бягат със скрола */
+.shout{background:var(--red);color:var(--white);overflow:hidden;padding:clamp(20px,3vw,44px) 0}
+.shout>div{display:flex;width:max-content;will-change:transform}
+.shout p{flex:none;display:flex;align-items:center;gap:clamp(20px,2.6vw,44px);padding-right:clamp(20px,2.6vw,44px);font:900 clamp(76px,12vw,200px)/1 var(--display);white-space:nowrap}
+.shout>div+div p{color:var(--black)}
+.shout img{height:1.05em;width:auto;filter:drop-shadow(0 10px 10px rgb(12 8 8/.35))}
+.js .shout>div{animation:shout 40s linear infinite}.js .shout>div+div{animation-direction:reverse}
+@keyframes shout{to{transform:translateX(-50%)}}
+footer .creed{flex-basis:100%;font:200 14.4vw/.95 var(--display);white-space:nowrap;margin-bottom:24px}
+
+/* Когато GSAP движи нещата (js/motion.js), собствените им анимации се изключват */
+html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}.lenis.lenis-stopped{overflow:clip}
+.gs .photo-bg,.gs .hero h1 i,.gs .tape p,.gs .shout>div{animation:none}
+.gs .tape>div{overflow:visible;width:max-content;flex:0 0 auto}.gs .tape{position:relative}.gs .tape button{position:absolute;right:0;top:0;bottom:0;z-index:1}
+.gs .grid9 .ink>img{clip-path:none;transition:none}.gs .grid9 .ink::after{display:none}
+.gs .insta{overflow:clip}
+.ch,.wd{display:inline-block;will-change:transform}
+.gs .facts dl>div{border-bottom-color:transparent;background:linear-gradient(var(--black),var(--black)) 0 100%/calc(var(--line,1)*100%) 1px no-repeat}
+.gs .fan img{translate:0 var(--ty,0px)}
+.gs .btn{translate:var(--bx,0px) var(--by,0px)}
+.gs .pop img{transform-origin:50% 5%;rotate:var(--sway,0deg)}
+.pane::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--glare,0);background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgb(255 255 255/.3),transparent 46%)}
+/* Заглавието се обръща в черно върху бяла тениска, за да се чете винаги */
+@media(hover:hover) and (pointer:fine) and (min-width:901px){.gs .hero h1,.gs .hero .copy p{mix-blend-mode:difference}}
+.trail{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.trail img{position:absolute;left:0;top:0;width:clamp(130px,12vw,210px);opacity:0;filter:drop-shadow(0 16px 16px rgb(0 0 0/.6))}
+.sparks{position:fixed;inset:0;z-index:60;width:100%;height:100%;pointer-events:none}
+
 /* Прозорци */
 dialog{border:0;padding:0;color:var(--black);background:var(--white)}
 dialog::backdrop{background:rgb(12 8 8/.72)}
@@ -316,6 +345,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px
 .still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
 .still{scroll-behavior:auto}
 .still .layers{height:auto}.still .pin{position:relative;top:0;min-height:640px}
+.still .shout>div+div{display:none}
 .still .pin li{opacity:1}.still .tape div p+p{display:none}
 .still .js-ink,.still .ink>img{clip-path:none!important}
 @media print{.dock{display:none!important}.js .ink>img{clip-path:none}.tape,.hang{display:none}}

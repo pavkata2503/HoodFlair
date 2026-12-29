@@ -10,7 +10,7 @@ let still = load('hf-still', null) ?? reduce.matches;
 function setStill(v) {
   still = v; root.classList.toggle('still', v);
   const b = $('#motion'); if (b) b.textContent = v ? 'Пусни движението' : 'Спри движението';
-  dispatchEvent(new Event('scroll'));
+  dispatchEvent(new Event('scroll')); dispatchEvent(new Event('hf-motion'));
 }
 $('#motion')?.addEventListener('click', () => { setStill(!still); save('hf-still', still); });
 

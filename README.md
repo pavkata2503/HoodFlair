@@ -49,6 +49,8 @@ python -m http.server 8000
 ├── js/products.js      тениски, цени, размери, линк към Instagram
 ├── js/render.js        шаблони за карти и страници
 ├── js/app.js           анимации, закачалка, каталог, галерия
+├── js/motion.js        анимациите: плавен скрол, сцени при скрол, ефекти около мишката
+├── js/vendor/          GSAP (ScrollTrigger, SplitText) и Lenis
 ├── tools/              build.mjs и шаблонът на страницата
 ├── images/             тениски, кадри с модели, принтове
 ├── fonts/              Sofia Sans, с кирилица
@@ -109,6 +111,10 @@ instagram: 'https://www.instagram.com/hoodflairus/',
 - [ ] Потвърдена материя и точни мерки (сега са примерни)
 - [ ] Кадри с модел за 7 тениски: King of the Hood, No Mercy Club, Gothic Gargoyle, No Pain No Crown, Skull Beanie, Street Artist, Crowned Reaper
 
+## Анимации
+
+`js/motion.js` ползва [GSAP](https://github.com/greensock/GSAP) и [Lenis](https://github.com/darkroomengineering/lenis). Ефектите ScrollVelocity, ImageTrail, VariableProximity, ClickSpark, Magnet, TiltedCard и GlareHover са по идеи от [React Bits](https://github.com/DavidHDev/react-bits), написани наново без React. Файлът може да се махне и сайтът пак работи. При „Спри движението“ или системна настройка за намалено движение не се пуска.
+
 ## Права
 
-Принтовете, снимките и името HoodFlair са на HoodFlair. Шрифтът Sofia Sans е с лиценз SIL Open Font License 1.1.
+Принтовете, снимките и името HoodFlair са на HoodFlair. GSAP е с безплатния Standard License, Lenis е с MIT. React Bits е с MIT + Commons Clause, © David Haz. Шрифтът Sofia Sans е с лиценз SIL Open Font License 1.1.
