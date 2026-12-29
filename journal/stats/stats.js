@@ -1,6 +1,6 @@
-import * as C from '../core.js';
+import * as C from '../core.js?v=2';
 const { h, $, pct, usd, tone, plain, pad, iso } = C;
-let kind = 'live', span = 'all';
+let kind = 'live', span = 'all', anim = true;
 const NS = 'http://www.w3.org/2000/svg';
 const s = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
 const monthName = k => `${C.MONTHS[+k.slice(5) - 1]} ${k.slice(0, 4)}`;
@@ -26,13 +26,13 @@ function frame(box, label, pts, lo, hi, band, draw, tip) {
   g.addEventListener('pointermove', e => { const x = e.clientX - g.getBoundingClientRect().left; let n = 0; pts.forEach((_, i) => { if (Math.abs(X(i) - x) < Math.abs(X(n) - x)) n = i; }); show(n); });
   g.addEventListener('pointerleave', hide); g.addEventListener('focus', () => { if (g.matches(':focus-visible')) show(cur); }); g.addEventListener('blur', hide);
   g.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); show(Math.min(pts.length - 1, Math.max(0, cur + d))); } });
-  box.replaceChildren(g, t);
+  g.classList.toggle('anim', anim); box.replaceChildren(g, t);
 }
 function curve(box, rows) {
   const days = new Map(); for (const t of C.counted(rows)) { const k = t.date.slice(0, 10); days.set(k, (days.get(k) || 0) + (t.pct || 0)); }
   let v = 0; const pts = [...days].map(([k, d]) => ({ k, d, v: v += d, short: `${+k.slice(8)}.${k.slice(5, 7)}` })), vs = pts.map(p => p.v);
   frame(box, `Натрупан PNL, накрая ${pct(v)}`, pts, Math.min(0, ...vs), Math.max(0, ...vs), false, (g, X, Y) => {
-    if (pts.length > 1) g.append(s('path', { class: 'area', d: `M${X(0)},${Y(0)}` + pts.map((p, i) => `L${X(i)},${Y(p.v)}`).join('') + `L${X(pts.length - 1)},${Y(0)}Z` }), s('path', { class: 'line', d: pts.map((p, i) => `${i ? 'L' : 'M'}${X(i)},${Y(p.v)}`).join('') }));
+    if (pts.length > 1) g.append(s('path', { class: 'area', d: `M${X(0)},${Y(0)}` + pts.map((p, i) => `L${X(i)},${Y(p.v)}`).join('') + `L${X(pts.length - 1)},${Y(0)}Z` }), s('path', { class: 'line', pathLength: 1, d: pts.map((p, i) => `${i ? 'L' : 'M'}${X(i)},${Y(p.v)}`).join('') }));
     const e = pts.length - 1; g.append(s('circle', { cx: X(e), cy: Y(pts[e].v), r: 4, class: 'end' }));
   }, p => [h('b', {}, pct(p.v)), h('span', {}, C.niceDate(p.k)), h('span', {}, `за деня ${pct(p.d)}`)]);
 }
@@ -40,7 +40,7 @@ function bars(box, months) {
   const vs = months.map(m => m.pnl), pts = months.map(m => ({ ...m, v: m.pnl, short: `${m.name.slice(5)}.${m.name.slice(2, 4)}` }));
   frame(box, 'PNL по месеци', pts, Math.min(0, ...vs), Math.max(0, ...vs), true, (g, X, Y, w) => pts.forEach((p, i) => {
     const bw = Math.min(24, w - 2), y0 = Y(0), y1 = Y(p.v), up = p.v >= 0, r = Math.min(4, Math.abs(y1 - y0), bw / 2), x = X(i) - bw / 2, k = up ? 1 : -1;
-    g.append(s('path', { class: 'bar ' + tone(p.v), d: `M${x},${y0}V${y1 + r * k}Q${x},${y1} ${x + r},${y1}H${x + bw - r}Q${x + bw},${y1} ${x + bw},${y1 + r * k}V${y0}Z` }));
+    const q = s('path', { class: 'bar ' + tone(p.v), d: `M${x},${y0}V${y1 + r * k}Q${x},${y1} ${x + r},${y1}H${x + bw - r}Q${x + bw},${y1} ${x + bw},${y1 + r * k}V${y0}Z` }); q.style.transformOrigin = `${X(i)}px ${y0}px`; q.style.animationDelay = i * 60 + 'ms'; g.append(q);
     if (pts.length <= 12) g.append(s('text', { x: X(i), y: up ? y1 - 6 : y1 + 16, 'text-anchor': 'middle', class: 'val' }, pct(p.v, 1)));
   }), p => [h('b', {}, pct(p.v)), h('span', {}, monthName(p.name)), h('span', {}, `${p.n} трейда, Win Rate ${plain(p.rate, 0)}%`)]);
 }
@@ -61,8 +61,9 @@ function render() {
   const tile = (l, v, sub, c = '') => h('div', { class: 'tile' }, h('dt', {}, l), h('dd', { class: c }, v), sub && h('dd', { class: 'sub' }, sub));
   const months = C.group(rows, t => t.date.slice(0, 7)).sort((a, b) => a.name < b.name ? -1 : 1), big = (a, b) => b.pnl - a.pnl;
   const c1 = h('div', { class: 'plot' }), c2 = h('div', { class: 'plot' });
+  const hero = h('p', { class: 'hero ' + tone(z.pnl) }, pct(z.pnl)); if (anim) C.countUp(hero, 0, z.pnl, pct);
   out.replaceChildren(
-    h('div', { class: 'head' }, h('div', {}, h('h2', {}, 'Натрупан PNL'), h('p', { class: 'hero ' + tone(z.pnl) }, pct(z.pnl)), z.usd != null && h('p', { class: 'sub' }, usd(z.usd))), c1),
+    h('div', { class: 'head' }, h('div', {}, h('h2', {}, 'Натрупан PNL'), hero, z.usd != null && h('p', { class: 'sub' }, usd(z.usd))), c1),
     h('dl', { class: 'tiles' }, tile('Win Rate', plain(z.rate, 1) + '%', `${z.wins} Win, ${z.losses} Loss, ${z.be} BE`), tile('Трейдове', String(z.n)), tile('Profit Factor', z.pf == null ? '–' : plain(z.pf), z.pf == null ? 'още няма загуба' : ''), tile('Средна печалба', pct(z.avgWin), '', tone(z.avgWin)), tile('Средна загуба', pct(z.avgLoss), '', tone(z.avgLoss)), tile('Средно на трейд', pct(z.exp), '', tone(z.exp)), tile('Най-голям спад', pct(z.dd), 'от върха на кривата', tone(z.dd))),
     h('section', {}, h('h2', {}, 'По месеци'), c2),
     h('h2', { class: 'cut' }, 'Trade Summary'),
@@ -72,9 +73,9 @@ function render() {
       C.table('Years', C.group(rows, t => t.date.slice(0, 4)).sort((a, b) => b.name - a.name), 'Година'),
       ...[['Symbols', 'symbol'], ['Strategy', 'strategy'], ['RR', 'rr'], ['Session', 'session'], ['MMXM Model', 'mmxm'], ['HTF Confluences', 'htf'], ['LTF Confluences', 'ltf'], ['DOL (Liquidity)', 'dol']].map(([t, k]) => C.table(t, C.group(rows, x => x[k]).sort(big)))),
     h('p', { class: 'note' }, 'PNL% се събира трейд по трейд, както в Notion. Win Rate е печелившите спрямо всички трейдове, заедно с BE. No Trade не влиза в сметките. Трейд с няколко потвърждения се брои във всяко от тях.'));
-  redraw = () => { curve(c1, rows); bars(c2, months); }; redraw();
+  redraw = () => { curve(c1, rows); bars(c2, months); }; redraw(); out.classList.toggle('enter', anim); anim = false;
 }
-$('#span').onchange = e => { span = e.target.value; render(); };
-$('#kind').onchange = e => { kind = e.target.value; render(); };
+$('#span').onchange = e => { span = e.target.value; anim = true; render(); };
+$('#kind').onchange = e => { kind = e.target.value; anim = true; render(); };
 let w = innerWidth, tm; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; clearTimeout(tm); tm = setTimeout(() => redraw(), 120); } });
 C.start(render);

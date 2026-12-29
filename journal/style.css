@@ -3,7 +3,7 @@
 @font-face{font-family:Unbounded;src:url(../hf-bias/unbounded-latin-wght-normal.woff2) format("woff2");font-weight:200 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
 @font-face{font-family:Golos;src:url(../hf-bias/golos-text-cyrillic-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:Golos;src:url(../hf-bias/golos-text-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
-:root{--k:#000;--g:#00ff5a;--g2:#00a83c;--deep:#06240f;--rule:#17402a;--ink:#eafff1;--dim:#9db8a7;--red:#ff7466;--redbg:#2b0d0a;--display:Unbounded,"Arial Black",sans-serif;--body:Golos,system-ui,sans-serif;--gut:clamp(16px,3.4vw,48px)}
+:root{--k:#000;--g:#00ff5a;--g2:#00a83c;--deep:#06240f;--rule:#17402a;--ink:#eafff1;--dim:#9db8a7;--red:#ff7466;--redbg:#2b0d0a;--display:Unbounded,"Arial Black",sans-serif;--body:Golos,system-ui,sans-serif;--r:14px;--snap:cubic-bezier(.16,1,.3,1);--gut:clamp(16px,3.4vw,48px)}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html{background:var(--k);color-scheme:dark;-webkit-text-size-adjust:100%}
@@ -25,10 +25,14 @@ small{font-size:14px;color:var(--dim)}
 .btn:disabled{background:var(--g2);cursor:wait}
 .btn2,.sq{border:1px solid var(--g2)}.btn2:hover,.sq:hover{background:var(--deep)}
 .sq{width:44px;padding:0;font-size:20px}
+/* При посочване през бутона минава свещ, като в HF Bias */
+.btn,.btn2,.sq{border-radius:10px}.btn{position:relative;isolation:isolate;overflow:hidden}
+.btn::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--ink);transform:scaleY(0);transform-origin:bottom;transition:transform .45s var(--snap)}
+.btn:hover::before{transform:scaleY(1)}.btn:hover{background:var(--g)}.btn:active,.btn2:active,.sq:active{transform:scale(.96)}
 .btn2.warn{border-color:var(--red);color:var(--red)}.btn2.warn:hover{background:var(--redbg)}
 .link{text-decoration:underline;text-underline-offset:3px;padding:8px 0}.link:hover{color:var(--g)}
 
-input,select,textarea{width:100%;min-width:0;min-height:46px;padding:10px 12px;background:var(--k);border:1px solid var(--g2);border-radius:0;font-size:16px}
+input,select,textarea{width:100%;min-width:0;min-height:46px;padding:10px 12px;background:var(--k);border:1px solid var(--g2);border-radius:10px;font-size:16px}
 textarea{resize:vertical;line-height:1.5;display:block}
 input::placeholder,textarea::placeholder{color:#7d9888}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--g);outline-offset:-1px}
@@ -57,22 +61,58 @@ aside nav>[aria-pressed=true]{background:var(--deep);box-shadow:inset 3px 0 var(
 .seg{display:flex;border:1px solid var(--g2)}
 .seg button{min-height:44px;padding:0 18px}.seg [aria-pressed=true]{background:var(--deep);color:var(--g)}
 
-.month{display:flex;align-items:center;flex-wrap:wrap;gap:6px 24px;margin-bottom:14px}
-.month h2{min-width:9.5em}.month h2::first-letter{text-transform:uppercase}
-.month .sum{color:var(--dim)}.month .sum b{font-size:18px}
-.month .steps{margin-left:auto;display:flex;gap:8px}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:solid var(--rule);border-width:1px 0 0 1px}
-.dow{padding:8px 10px;font-size:14px;color:var(--dim);border:solid var(--rule);border-width:0 1px 1px 0}
-.day{position:relative;min-height:124px;padding:4px 6px 8px 12px;border:solid var(--rule);border-width:0 1px 1px 0;display:flex;flex-direction:column;gap:4px}
-.day.has-up{background:var(--deep)}.day.has-down{background:var(--redbg)}
-/* Свещта на деня: колкото по-голям е резултатът, толкова е по-висока */
-.candle{position:absolute;left:0;bottom:0;width:4px}.candle.up{background:var(--g)}.candle.down{background:var(--red)}
-.dnum{align-self:flex-end;min-width:32px;min-height:32px;text-align:center;font-variant-numeric:tabular-nums}
-.dnum:hover{background:var(--g);color:var(--k)}
-.out .dnum{color:#7d9888}.out .dnum:hover{color:var(--k)}
-.today .dnum{outline:2px solid var(--g);outline-offset:-2px}
-.chip{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;width:100%;padding:5px 8px;background:rgb(0 0 0/.55);font-size:14px;line-height:1.35}
-.chip:hover{background:var(--k)}.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.chip b{font-weight:600}
+/* Месец */
+.month{display:grid;grid-template-columns:minmax(250px,320px) minmax(0,1fr);gap:20px 40px;align-items:stretch;margin-bottom:28px}
+.mleft{display:grid;justify-items:start;align-content:center}
+.month h2{font-size:clamp(22px,2.1vw,30px)}.month h2::first-letter{text-transform:uppercase}.month h2 span{color:var(--dim);font-weight:400}
+.mpnl{font:800 clamp(46px,5.4vw,82px)/1.05 var(--display);letter-spacing:-.05em;margin:6px 0 4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mpnl.flat{color:var(--dim)}
+.month .sum{color:var(--dim)}.month .steps{display:flex;gap:8px;margin-top:18px}
+.strip{position:relative;min-height:200px;border-radius:var(--r);background:linear-gradient(180deg,#04150a,#000 92%);overflow:hidden}
+.candles{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.candles .base{stroke:#2c5a3f;stroke-dasharray:4 6;vector-effect:non-scaling-stroke}
+.candles .link-l{stroke:#2c5a3f;vector-effect:non-scaling-stroke}
+.cd line{stroke-width:2;vector-effect:non-scaling-stroke}.cd{transition:filter .25s,opacity .25s}
+.cd.up{fill:var(--g);stroke:var(--g)}.cd.down{fill:var(--red);stroke:var(--red)}.cd.flat{fill:var(--dim);stroke:var(--dim)}.cd rect{stroke:none}
+.cd.lit{filter:brightness(1.25) drop-shadow(0 0 10px currentColor)}.cd.lit.up{color:var(--g)}.cd.lit.down{color:var(--red)}
+.candles:has(.lit) .cd:not(.lit){opacity:.35}
+.month.enter .cd{animation:print .7s var(--snap) backwards}
+@keyframes print{from{transform:scaleY(0)}}
+.ghost{fill:#0f3a20;stroke:#0f3a20;stroke-width:2}.ghost g{animation:breathe 5.5s ease-in-out infinite alternate}
+@keyframes breathe{from{transform:translateY(9px) scaleY(.7)}to{transform:translateY(-9px) scaleY(1.25)}}
+
+/* Дни: печалбата се пълни отдолу, загубата пада отгоре */
+.cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) repeat(2,minmax(0,.62fr)) minmax(0,.72fr);gap:8px}
+.dow{padding:0 4px 4px 12px;font-size:14px;color:var(--dim)}
+.day{position:relative;min-height:128px;padding:8px;border-radius:var(--r);background:#07150d;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;overflow:hidden;isolation:isolate;transition:transform .35s var(--snap),background .3s}
+.day.we{background:#040c07}.day.out{background:none;box-shadow:inset 0 0 0 1px #0b2114}
+.day::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;padding:1.5px;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(190px at var(--mx,-999px) var(--my,-999px),var(--g),transparent 72%);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.cal:hover .day::before{opacity:1}
+@media(hover:hover){.day:hover{transform:translateY(-4px);background:#0b2013}}
+.fill{position:absolute;z-index:-1;left:0;right:0;bottom:0;transform-origin:bottom}
+.has-up .fill{background:linear-gradient(0deg,rgb(0 255 90/.42),rgb(0 255 90/.1));border-top:2px solid var(--g)}
+.has-down .fill{bottom:auto;top:0;transform-origin:top;background:linear-gradient(180deg,rgb(255 116 102/.4),rgb(255 116 102/.1));border-bottom:2px solid var(--red)}
+.has-down{background:#160706}
+.dnum{position:absolute;top:0;left:0;padding:8px 12px;min-width:44px;min-height:44px;font-weight:500;font-variant-numeric:tabular-nums;display:flex;align-items:flex-start}
+.dnum::before{content:"";position:absolute;inset:0 -100vw -100vh 0}
+.dnum::after{content:"+";position:absolute;font:400 24px/1 var(--display);left:12px;top:36px;color:var(--g);opacity:0;transform:rotate(-90deg) scale(.4);transition:transform .4s var(--snap),opacity .2s}
+.day:hover .dnum::after,.dnum:focus-visible::after{opacity:1;transform:none}.day:has(.chip) .dnum::after{display:none}
+.out .dnum{color:#7d9888}.we .dnum{color:var(--dim)}
+.today{box-shadow:inset 0 0 0 2px var(--g)}
+.today .dnum{color:var(--g);font-weight:700}
+.today::after{content:"";position:absolute;right:12px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--g);animation:ping 2s ease-out infinite}
+@keyframes ping{from{box-shadow:0 0 0 0 rgb(0 255 90/.7)}to{box-shadow:0 0 0 12px rgb(0 255 90/0)}}
+.tot{padding:0 6px;font:700 clamp(17px,1.5vw,24px)/1.2 var(--display);letter-spacing:-.03em;color:var(--ink);pointer-events:none;position:relative;margin-top:30px}
+.we .tot{font-size:16px}
+.chip{position:relative;z-index:1;display:flex;justify-content:space-between;gap:8px;width:100%;padding:5px 8px;border-radius:8px;background:#040a06;font-size:14px;line-height:1.35;transition:background .2s,color .2s}
+.chip:hover{background:var(--ink);color:var(--k)}.chip:hover b{color:inherit}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.chip b{font-weight:600;white-space:nowrap}.chip.one b{display:none}
+.week{display:grid;align-content:center;justify-items:start;padding:8px 4px 8px 14px}.week b{font:600 17px/1.3 var(--display);letter-spacing:-.02em}
+.cal.enter .day,.cal.enter .week{animation:deal .6s var(--snap) var(--d) backwards}
+@keyframes deal{from{opacity:0;transform:translateX(var(--from)) scale(.94)}}
+.cal.enter .fill{animation:print .9s var(--snap) calc(var(--d) + .28s) backwards}
+.fresh{animation:pop .7s var(--snap)}.fresh .fill{animation:print 1s var(--snap) .15s backwards}
+@keyframes pop{35%{transform:scale(1.07);box-shadow:0 0 44px rgb(0 255 90/.5)}}
 
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
@@ -117,17 +157,31 @@ a.up{display:inline-block;padding:8px 0;margin-bottom:12px;color:var(--ink);text
 section h2{margin-bottom:14px}.cut{margin-top:64px}
 .statspage .note{margin-top:44px;max-width:70ch;font-size:15px}
 
+/* Общо движение */
+.seg,aside nav,dialog,.calc{border-radius:var(--r)}.seg,aside nav{overflow:hidden}.tag span{border-radius:10px;transition:background .2s,color .2s,transform .2s var(--snap)}.tag:active span{transform:scale(.95)}
+aside nav>*{transition:background .2s,padding .35s var(--snap)}aside nav>*:hover{padding-left:24px}
+dialog[open]{animation:rise .45s var(--snap)}dialog[open]::backdrop{animation:fade .3s}
+@keyframes rise{from{opacity:0;transform:translateY(34px) scale(.97)}}@keyframes fade{from{opacity:0}}
+.anim .line{stroke-dasharray:1;animation:trace 1.5s var(--snap) backwards}@keyframes trace{from{stroke-dashoffset:1}}
+.anim .area,.anim .end{animation:fadein .8s .6s backwards}@keyframes fadein{from{opacity:0}}
+.anim .bar{animation:print .8s var(--snap) backwards}
+.enter .meter i{transform-origin:left;animation:grow .9s var(--snap) backwards}@keyframes grow{from{transform:scaleX(0)}}
+.meter,.meter i{border-radius:3px}
+#gate{position:relative;overflow:hidden;isolation:isolate}#gate .ghost{z-index:-1;opacity:.55}
+#gate form{padding:30px;background:rgb(0 0 0/.86);border:1px solid var(--rule);border-radius:var(--r);animation:rise .6s var(--snap)}
+
 @media(max-width:900px){
   .shell{grid-template-columns:minmax(0,1fr);padding-top:20px;gap:24px}
   aside nav{grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);margin-top:12px}aside nav>*{background:var(--k);font-size:15px}
-  .head{grid-template-columns:minmax(0,1fr)}
+  .head,.month{grid-template-columns:minmax(0,1fr)}.strip{min-height:150px}
 }
 @media(max-width:620px){
   .top{flex-wrap:wrap;gap:6px 14px}.top .btn2{margin-left:auto}.status{order:3;flex-basis:100%;margin:0;text-align:left}
   .seg{width:100%}.seg button{flex:1;padding:0 10px;text-align:center}.tools .btn,.tools input{width:100%}.tools .f{flex:1;width:auto}
-  .day{min-height:78px;padding:2px 2px 6px 6px}.dow{padding:6px;font-size:13px}
-  .chip{padding:4px 2px;justify-content:center;font-size:12px;background:none}.chip span{display:none}
+  .cal{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.week,.dow.wk,.tot{display:none}.dow{padding:0 0 2px;text-align:center;font-size:13px}
+  .day{min-height:82px;padding:3px;border-radius:10px;gap:0}.dnum{padding:5px 7px;min-width:0;font-size:15px}.day:hover .dnum::after{display:none}.today::after{right:6px;top:10px;width:6px;height:6px}
+  .day .fill{border:0}.chip,.chip.one{padding:4px 0;justify-content:center;font-size:12px;background:none}.chip span{display:none}.chip.one b{display:block}.day:has(.chip) .chip:first-of-type{margin-top:26px}
   .row,.row.three{grid-template-columns:1fr 1fr}dialog{padding:0 16px 20px}
   .tiles{grid-template-columns:1fr 1fr}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{transition:none!important;animation:none!important}}

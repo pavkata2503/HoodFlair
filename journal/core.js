@@ -35,6 +35,23 @@ export function h(tag, props, ...kids) {
 }
 export const $ = s => document.querySelector(s);
 
+export function svg(t, a, txt) { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; }
+export const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+export function countUp(el, from, to, fmt) {
+  if (calm() || document.hidden) return; const t0 = performance.now(); el.textContent = fmt(from);
+  const f = t => { const p = Math.min(1, Math.max(0, (t - t0) / 900)); el.textContent = fmt(p < 1 ? from + (to - from) * (1 - (1 - p) ** 4) : to); if (p < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+/* Бледи свещи за празен месец и за входа. Само украса, не са данни. */
+export function ghost() {
+  const g = svg('svg', { viewBox: '0 0 1000 190', class: 'candles ghost', 'aria-hidden': 'true', preserveAspectRatio: 'none' });
+  let v = 130; for (let i = 0; i < 30; i++) {
+    const n = Math.min(165, Math.max(25, v - 3 + Math.sin(i * 1.7) * 24 + Math.sin(i * .6) * 14)), x = 17 + i * 33.3, top = Math.min(v, n), ht = Math.max(4, Math.abs(v - n)), e = svg('g', {});
+    e.append(svg('line', { x1: x, x2: x, y1: top - 9, y2: top + ht + 9 }), svg('rect', { x: x - 10, width: 20, y: top, height: ht, rx: 3 }));
+    e.style.transformOrigin = `${x}px ${top + ht / 2}px`; e.style.animationDelay = i * -.23 + 's'; g.append(e); v = n;
+  } return g;
+}
+
 /* ---------- Числа и дати ---------- */
 export const MONTHS = ['януари', 'февруари', 'март', 'април', 'май', 'юни', 'юли', 'август', 'септември', 'октомври', 'ноември', 'декември'];
 const nf = d => new Intl.NumberFormat('bg-BG', { minimumFractionDigits: 0, maximumFractionDigits: d });
@@ -335,7 +352,7 @@ function gate() {
         const f = h('input', { type: 'file', accept: '.json', required: true }), p = pw('password', 'current-password');
         form = runForm(h('form', {}, h('h1', {}, 'Отвори копие'), field('Файл', f), field('Паролата на журнала', p), h('button', { class: 'btn go' }, 'Отвори'), h('p', { class: 'alt' }, link('new', 'Назад'))), async () => { await restore(await f.files[0].text(), p.value); ok(); });
       }
-      root.replaceChildren(form); form.querySelector('input').focus();
+      root.replaceChildren(ghost(), form); form.querySelector('input').focus();
     };
     show(hasVault() ? 'open' : 'new');
   });
