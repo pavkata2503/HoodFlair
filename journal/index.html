@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https: data:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>Журнал | HoodFlair Trading</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="stylesheet" href="style.css?v=1">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main id="gate"><noscript>Журналът има нужда от JavaScript.</noscript></main>
+<div id="app" hidden>
+  <header class="top"><p class="mark">HoodFlair Trading</p><p class="status" data-status role="status"></p><button class="btn2" data-lock>Заключи</button></header>
+  <div class="shell">
+    <aside>
+      <button class="btn2 wide" id="calc">Risk Calculator</button>
+      <nav aria-label="Журнал">
+        <button id="home" hidden>← Trading Journal</button>
+        <button id="sys" aria-pressed="false">Trade System</button>
+        <button id="back" aria-pressed="false">Backtesting</button>
+        <a href="stats/">Statistics</a>
+        <button id="cfg">Настройки</button>
+      </nav>
+      <div id="nosync" class="nosync" hidden><p>Трейдовете са само в този браузър.</p><button class="link">Включи синхронизация</button></div>
+    </aside>
+    <main>
+      <h1 id="title">Trading Journal</h1>
+      <div id="tools" class="tools">
+        <div class="seg" role="group" aria-label="Изглед"><button data-view="calendar" aria-pressed="true">Календар</button><button data-view="all" aria-pressed="false">Всички трейдове</button></div>
+        <input id="q" type="search" placeholder="Търси" aria-label="Търси в трейдовете" hidden>
+        <button class="btn" id="new">Нов трейд</button>
+      </div>
+      <div id="view"></div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

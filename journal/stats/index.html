@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https: data:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>Статистики | HoodFlair Trading</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="stylesheet" href="../style.css?v=1">
+<script type="module" src="stats.js"></script>
+</head>
+<body>
+<main id="gate"><noscript>Журналът има нужда от JavaScript.</noscript></main>
+<div id="app" hidden>
+  <header class="top"><p class="mark">HoodFlair Trading</p><p class="status" data-status role="status"></p><button class="btn2" data-lock>Заключи</button></header>
+  <main class="statspage">
+    <a class="up" href="../">← Trading Journal</a>
+    <h1>Statistics</h1>
+    <div class="tools"><label class="f">Период<select id="span"></select></label><label class="f">Трейдове<select id="kind"><option value="live">Реални</option><option value="back">Backtesting</option></select></label></div>
+    <div id="stats"></div>
+  </main>
+</div>
+</body>
+</html>
